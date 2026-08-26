@@ -309,8 +309,17 @@ body{font-family:'BIZ UDPGothic','Hiragino Maru Gothic Pro',sans-serif;min-heigh
     </div>
   </div>
   <div class="toggle-row">
-    <span style="font-size:13px;font-weight:700;color:#1A2E52;">🔊 もんだいを自動で読む</span>
-    <button class="toggle on" id="toggle-auto" onclick="toggleAuto()"></button>
+    <span style="font-size:13px;font-weight:700;color:#1A2E52;">🔊 音声</span>
+    <div style="display:flex;gap:5px;">
+      <button onclick="setSpeakMode('listen')" id="sm-listen" style="font-size:11px;padding:5px 9px;border-radius:8px;border:1.5px solid #BFD8F0;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;">🎧 リスニング</button>
+      <button onclick="setSpeakMode('read')" id="sm-read" style="font-size:11px;padding:5px 9px;border-radius:8px;border:1.5px solid #BFD8F0;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;">📖 もじ読み</button>
+      <button onclick="setSpeakMode('off')" id="sm-off" style="font-size:11px;padding:5px 9px;border-radius:8px;border:1.5px solid #BFD8F0;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;">🔇 なし</button>
+    </div>
+  </div>
+  <p id="sm-desc" style="font-size:10px;color:#5A7A9F;margin:-6px 0 10px;line-height:1.5;"></p>
+  <div class="toggle-row">
+    <span style="font-size:13px;font-weight:700;color:#1A2E52;">🆕 まだ出ていない単語をゆうせん</span>
+    <button class="toggle on" id="toggle-priority" onclick="togglePriority()"></button>
   </div>
   <div id="streak-banner" class="hidden" style="background:linear-gradient(135deg,#FF9F1C,#F97316);border-radius:14px;padding:10px 16px;margin-bottom:10px;text-align:center;box-shadow:0 4px 14px rgba(249,115,22,0.35);">
     <span style="font-size:15px;font-weight:900;color:#fff;" id="streak-banner-text">🔥 0日れんぞく学習中！</span>
@@ -402,7 +411,23 @@ body{font-family:'BIZ UDPGothic','Hiragino Maru Gothic Pro',sans-serif;min-heigh
   <p style="font-size:12px;color:#5A7A9F;font-weight:700;margin:8px 0;">🔤 ならべかえクイズ（大問3対策）</p>
   <button class="mode-card" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="startSortQuiz()">
     <span class="mode-icon">🔤</span>
-    <div class="mode-info"><h3 style="color:#fff;">ならべかえクイズ</h3><p style="color:#FEF3C7;">たんごをならべてえいぶんをつくろう！</p></div>
+    <div class="mode-info"><h3 style="color:#fff;">ならべかえクイズ</h3><p style="color:#FEF3C7;">たんごをならべてえいぶんをつくろう！　<span id="sort-q-count"></span></p></div>
+  </button>
+  <button class="mode-card" style="background:linear-gradient(135deg,#B06EF5,#7C3AED);" onclick="startSortQuiz(null,true)">
+    <span class="mode-icon">🎯</span>
+    <div class="mode-info"><h3 style="color:#fff;">英検チャレンジ</h3><p style="color:#EDE9FE;">1ばんめと3ばんめをあてる 本番と同じ形式！</p></div>
+  </button>
+
+  <p style="font-size:12px;color:#5A7A9F;font-weight:700;margin:8px 0;">↔️ はんたいのことば</p>
+  <button class="mode-card" style="background:linear-gradient(135deg,#F472B6,#DB2777);" onclick="startOppQuiz()">
+    <span class="mode-icon">↔️</span>
+    <div class="mode-info"><h3 style="color:#fff;">はんたいことばクイズ</h3><p style="color:#FCE7F3;">big ↔ small　ペアでおぼえよう！</p></div>
+  </button>
+
+  <p style="font-size:12px;color:#5A7A9F;font-weight:700;margin:8px 0;">💬 しつもんとこたえ（大問2対策）</p>
+  <button class="mode-card" style="background:linear-gradient(135deg,#38BDF8,#0284C7);" onclick="startWhQuiz()">
+    <span class="mode-icon">💬</span>
+    <div class="mode-info"><h3 style="color:#fff;">ぎもんしクイズ</h3><p style="color:#E0F2FE;">What・Where・When…　こたえかたをおぼえよう！</p></div>
   </button>
 
   <p style="font-size:12px;color:#5A7A9F;font-weight:700;margin:8px 0;">📝 えいぶん穴うめクイズ（大問1対策）</p>
@@ -480,9 +505,13 @@ body{font-family:'BIZ UDPGothic','Hiragino Maru Gothic Pro',sans-serif;min-heigh
     <span class="mode-icon">📝</span>
     <div class="mode-info"><h3 style="color:#fff;">にがて穴うめ</h3><p style="color:#A7F3D0;">まちがえた問題：<span id="review-fill-count">0</span>もん</p></div>
   </button>
-  <button class="mode-card" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="startSortQuiz('weak')">
+  <button class="mode-card" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="startSortQuiz('weak',false)">
     <span class="mode-icon">🔤</span>
     <div class="mode-info"><h3 style="color:#fff;">にがてならべかえ</h3><p style="color:#FEF3C7;">まちがえた問題：<span id="review-sort-count">0</span>もん</p></div>
+  </button>
+  <button class="mode-card" style="background:linear-gradient(135deg,#38BDF8,#0284C7);" onclick="startWhQuiz('weak')">
+    <span class="mode-icon">💬</span>
+    <div class="mode-info"><h3 style="color:#fff;">にがてぎもんし</h3><p style="color:#E0F2FE;">まちがえた問題：<span id="review-wh-count">0</span>もん</p></div>
   </button>
 
   <p style="font-size:11px;color:#8AABCC;margin-top:10px;">※ クイズに1もん以上まちがえると、ここに追加されます。</p>
@@ -744,6 +773,68 @@ body{font-family:'BIZ UDPGothic','Hiragino Maru Gothic Pro',sans-serif;min-heigh
 </div>
 
 <!-- 分析 -->
+
+<div id="screen-wh" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <span style="font-size:12px;font-weight:700;color:#5A7A9F;" id="wh-progress"></span>
+    <button onclick="quitToTop()" style="background:none;border:none;font-size:18px;cursor:pointer;">🏠</button>
+  </div>
+  <div style="height:7px;background:#E8F0FA;border-radius:4px;margin-bottom:12px;overflow:hidden;">
+    <div id="wh-bar" style="height:100%;background:linear-gradient(90deg,#38BDF8,#0EA5E9);width:0%;transition:width .3s;"></div>
+  </div>
+  <div style="background:#F7FAFF;border-radius:14px;padding:12px;margin-bottom:10px;">
+    <p style="font-size:11px;color:#8AABCC;font-weight:700;margin-bottom:4px;">しつもん</p>
+    <p style="font-size:18px;font-weight:900;color:#1A2E52;line-height:1.5;" id="wh-q"></p>
+    <p style="font-size:12px;color:#5A7A9F;margin-top:5px;" id="wh-ja"></p>
+  </div>
+  <p style="font-size:12px;color:#8AABCC;text-align:center;margin-bottom:6px;">こたえとして いちばんよいものは？</p>
+  <div id="wh-options"></div>
+  <div id="wh-feedback" style="display:none;border-radius:14px;padding:10px 14px;margin-top:10px;font-weight:700;font-size:15px;text-align:center;"></div>
+  <button class="btn btn-blue" id="wh-next-btn" style="display:none;margin-top:10px;" onclick="nextWhQuestion()">つぎへ →</button>
+</div>
+
+<div id="screen-wh-result" style="display:none;">
+  <div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:50px;" id="wh-result-emoji"></div>
+    <h2 style="font-size:20px;font-weight:900;margin:6px 0 2px;color:#1A2E52;" id="wh-result-label"></h2>
+    <div style="font-size:50px;font-weight:900;color:#1A2E52;line-height:1;margin:6px 0;" id="wh-result-score"></div>
+    <p style="font-size:16px;font-weight:700;color:#5A7A9F;" id="wh-result-pct"></p>
+  </div>
+  <div id="wh-answer-rows" style="background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px;max-height:300px;overflow-y:auto;"></div>
+  <button class="btn btn-blue" onclick="startWhQuiz(whReviewMode?'weak':null)">🔄 もういちど！</button>
+  <button class="btn btn-gray" id="wh-result-back-btn" onclick="showMode()">← モードせんたく</button>
+</div>
+
+<div id="screen-opp" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <span style="font-size:12px;font-weight:700;color:#5A7A9F;" id="opp-progress"></span>
+    <button onclick="quitToTop()" style="background:none;border:none;font-size:18px;cursor:pointer;">🏠</button>
+  </div>
+  <div style="height:7px;background:#E8F0FA;border-radius:4px;margin-bottom:12px;overflow:hidden;">
+    <div id="opp-bar" style="height:100%;background:linear-gradient(90deg,#F472B6,#DB2777);width:0%;transition:width .3s;"></div>
+  </div>
+  <div style="background:#FFF5F9;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center;">
+    <p style="font-size:11px;color:#B06E8F;font-weight:700;margin-bottom:4px;">この ことばの はんたいは？</p>
+    <p style="font-size:28px;font-weight:900;color:#1A2E52;" id="opp-word"></p>
+    <p style="font-size:12px;color:#5A7A9F;margin-top:3px;" id="opp-word-ja"></p>
+  </div>
+  <div id="opp-options"></div>
+  <div id="opp-feedback" style="display:none;border-radius:14px;padding:10px 14px;margin-top:10px;font-weight:700;font-size:15px;text-align:center;"></div>
+  <button class="btn btn-blue" id="opp-next-btn" style="display:none;margin-top:10px;" onclick="nextOppQuestion()">つぎへ →</button>
+</div>
+
+<div id="screen-opp-result" style="display:none;">
+  <div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:50px;" id="opp-result-emoji"></div>
+    <h2 style="font-size:20px;font-weight:900;margin:6px 0 2px;color:#1A2E52;" id="opp-result-label"></h2>
+    <div style="font-size:50px;font-weight:900;color:#1A2E52;line-height:1;margin:6px 0;" id="opp-result-score"></div>
+    <p style="font-size:16px;font-weight:700;color:#5A7A9F;" id="opp-result-pct"></p>
+  </div>
+  <div id="opp-answer-rows" style="background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px;max-height:300px;overflow-y:auto;"></div>
+  <button class="btn btn-blue" onclick="startOppQuiz()">🔄 もういちど！</button>
+  <button class="btn btn-gray" onclick="showMode()">← モードせんたく</button>
+</div>
+
 <div id="screen-stats">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
     <h2 style="font-size:16px;font-weight:900;color:#1A2E52;">📊 きろく・ぶんせき</h2>
@@ -817,11 +908,16 @@ body{font-family:'BIZ UDPGothic','Hiragino Maru Gothic Pro',sans-serif;min-heigh
   <!-- プレイ履歴 -->
   <div class="stats-section">
     <p class="stats-title">🕐 プレイりれき</p>
-    <div class="stat-card" style="max-height:150px;overflow-y:auto;"><div id="history-list"></div></div>
+    <h3 style="font-size:13px;font-weight:900;color:#1A2E52;margin:14px 0 6px;">📖 たんごのしゅうとくじょうきょう</h3>
+  <div class="stat-card">
+    <div id="mastery-summary" style="margin-bottom:10px;"></div>
+    <div id="mastery-cats"></div>
+  </div>
+
+  <div class="stat-card" style="max-height:150px;overflow-y:auto;"><div id="history-list"></div></div>
   </div>
 
   <button class="btn btn-yellow" onclick="showMode()">🚀 クイズをはじめる！</button>
-  <button onclick="clearHistory()" style="width:100%;background:none;border:none;color:#FF6B6B;font-size:12px;cursor:pointer;padding:6px;font-family:inherit;">🗑 きろくをけす</button>
 </div>
 
 
@@ -1468,7 +1564,9 @@ function setQuizCount(n){
   const disp = document.getElementById('quiz-count-display');
   if(disp) disp.textContent = n + 'もん';
 }
-const FILL_QUESTIONS=[{"sentence":"I ( ) to school every day.","blank":"go","options":["go","goes","went","going"],"ja":"わたしはまいにちがっこうへいきます。","hint":"「いく」という動詞"},{"sentence":"She ( ) a cat.","blank":"has","options":["has","have","had","having"],"ja":"かのじょはねこをかっています。","hint":"「もっている」という動詞"},{"sentence":"We ( ) soccer on Sundays.","blank":"play","options":["play","plays","played","playing"],"ja":"わたしたちはにちようびにサッカーをします。","hint":"「する・あそぶ」という動詞"},{"sentence":"He ( ) very fast.","blank":"runs","options":["run","runs","ran","running"],"ja":"かれはとてもはやくはしります。","hint":"「はしる」という動詞"},{"sentence":"My mother ( ) dinner every evening.","blank":"cooks","options":["cook","cooks","cooked","cooking"],"ja":"おかあさんはまいばんゆうごはんをつくります。","hint":"「つくる・りょうりする」という動詞"},{"sentence":"I ( ) happy today.","blank":"am","options":["am","is","are","be"],"ja":"わたしはきょうしあわせです。","hint":"be動詞（わたしは）"},{"sentence":"They ( ) students.","blank":"are","options":["am","is","are","be"],"ja":"かれらはがくせいです。","hint":"be動詞（かれらは）"},{"sentence":"My dog ( ) very cute.","blank":"is","options":["am","is","are","be"],"ja":"わたしのいぬはとてもかわいいです。","hint":"be動詞（ものは）"},{"sentence":"I like ( ) very much.","blank":"music","options":["music","musical","musician","musics"],"ja":"わたしはおんがくがとてもすきです。","hint":"「おんがく」という名詞"},{"sentence":"She can ( ) the piano.","blank":"play","options":["play","plays","played","playing"],"ja":"かのじょはピアノをひくことができます。","hint":"canのあとの動詞"},{"sentence":"I want to ( ) a doctor.","blank":"be","options":["be","am","is","are"],"ja":"わたしはいしゃになりたいです。","hint":"want to のあとの動詞"},{"sentence":"Let's ( ) to the park.","blank":"go","options":["go","goes","went","going"],"ja":"こうえんへいきましょう。","hint":"Let's のあとの動詞"},{"sentence":"I have ( ) brothers.","blank":"two","options":["two","second","twice","twos"],"ja":"わたしにはおとうとが2にんいます。","hint":"「ふたつ・2人」という数字"},{"sentence":"She is ( ) than me.","blank":"taller","options":["tall","taller","tallest","the tall"],"ja":"かのじょはわたしよりせがたかいです。","hint":"「〜より」のくらべかた"},{"sentence":"I ( ) TV last night.","blank":"watched","options":["watch","watches","watched","watching"],"ja":"わたしはゆうべテレビをみました。","hint":"「みた」（過去形）"},{"sentence":"He ( ) to the library yesterday.","blank":"went","options":["go","goes","went","going"],"ja":"かれはきのうとしょかんへいきました。","hint":"「いった」（過去形）"},{"sentence":"I ( ) breakfast this morning.","blank":"ate","options":["eat","eats","ate","eating"],"ja":"わたしはけさあさごはんをたべました。","hint":"「たべた」（過去形）"},{"sentence":"What time do you ( ) up?","blank":"get","options":["get","gets","got","getting"],"ja":"あなたはなんじにおきますか？","hint":"「おきる・起きあがる」"},{"sentence":"I usually ( ) to bed at ten.","blank":"go","options":["go","goes","went","going"],"ja":"わたしはたいてい10じにねます。","hint":"「ねる・いく」という動詞"},{"sentence":"My favorite ( ) is soccer.","blank":"sport","options":["sport","sports","sporting","sported"],"ja":"わたしのすきなスポーツはサッカーです。","hint":"「スポーツ」という名詞"},{"sentence":"I ( ) a letter to my friend.","blank":"wrote","options":["write","writes","wrote","writing"],"ja":"わたしはともだちに手紙をかきました。","hint":"「かいた」（過去形）"},{"sentence":"She ( ) English very well.","blank":"speaks","options":["speak","speaks","spoke","speaking"],"ja":"かのじょはえいごをとてもじょうずにはなします。","hint":"「はなす」という動詞"},{"sentence":"There ( ) a park near my house.","blank":"is","options":["am","is","are","be"],"ja":"わたしのいえのちかくにこうえんがあります。","hint":"There is / are の使い方"},{"sentence":"There ( ) many students in the class.","blank":"are","options":["am","is","are","be"],"ja":"クラスにはたくさんのせいとがいます。","hint":"複数のときのThere is / are"},{"sentence":"I like ( ) books.","blank":"reading","options":["read","reads","read","reading"],"ja":"わたしはほんをよむのがすきです。","hint":"like のあとの動名詞（〜ing）"},{"sentence":"She is good ( ) math.","blank":"at","options":["at","in","on","to"],"ja":"かのじょはすうがくがとくいです。","hint":"「good at 〜」得意という表現"},{"sentence":"I go to school ( ) bus.","blank":"by","options":["by","on","in","with"],"ja":"わたしはバスでがっこうへいきます。","hint":"「〜で（乗り物）」という前置詞"},{"sentence":"He lives ( ) Osaka.","blank":"in","options":["in","at","on","to"],"ja":"かれはおおさかにすんでいます。","hint":"「〜に（場所）」という前置詞"},{"sentence":"I was born ( ) April.","blank":"in","options":["in","at","on","to"],"ja":"わたしは4がつにうまれました。","hint":"「月に」という前置詞"},{"sentence":"My birthday is ( ) March 3.","blank":"on","options":["in","at","on","to"],"ja":"わたしのたんじょうびは3がつ3にちです。","hint":"「日にちに」という前置詞"},{"sentence":"School starts ( ) eight o'clock.","blank":"at","options":["in","at","on","to"],"ja":"がっこうは8じにはじまります。","hint":"「〜時に」という前置詞"},{"sentence":"I ( ) a new bag yesterday.","blank":"bought","options":["buy","buys","bought","buying"],"ja":"わたしはきのうあたらしいかばんをかいました。","hint":"「かった」（過去形）"},{"sentence":"She ( ) her homework before dinner.","blank":"did","options":["do","does","did","doing"],"ja":"かのじょはゆうごはんのまえにしゅくだいをしました。","hint":"「した」（過去形）"},{"sentence":"I can ( ) fast.","blank":"run","options":["run","runs","ran","running"],"ja":"わたしははやくはしることができます。","hint":"canのあとの動詞"},{"sentence":"Please ( ) the door.","blank":"open","options":["open","opens","opened","opening"],"ja":"ドアをあけてください。","hint":"Please のあとの動詞"},{"sentence":"Don't ( ) in the library.","blank":"run","options":["run","runs","ran","running"],"ja":"としょかんのなかではしってはいけません。","hint":"Don't のあとの動詞"},{"sentence":"How ( ) is this bag?","blank":"much","options":["much","many","more","most"],"ja":"このかばんはいくらですか？","hint":"「いくら」という値段を聞く表現"},{"sentence":"I have ( ) apples.","blank":"some","options":["some","any","much","many"],"ja":"わたしはりんごをいくつかもっています。","hint":"「いくつかの」という言葉"},{"sentence":"Do you ( ) any brothers?","blank":"have","options":["have","has","had","having"],"ja":"あなたにはおとうとがいますか？","hint":"「もっている」（あなたは）"},{"sentence":"I ( ) a bike to school.","blank":"ride","options":["ride","rides","rode","riding"],"ja":"わたしはじてんしゃでがっこうへいきます。","hint":"「のる」という動詞"},{"sentence":"My birthday is on May ( ).","blank":"5th","options":["5th","five","fifth","5"],"ja":"わたしのたんじょうびは5がつ5かです。","hint":"序数（5番目）のつづり"},{"sentence":"Today is October ( ).","blank":"31st","options":["31st","31","thirty","31th"],"ja":"きょうは10がつ31にちです。","hint":"序数（31番目）のつづり"},{"sentence":"This is the ( ) day of school.","blank":"first","options":["first","one","once","oneth"],"ja":"きょうはがっこうのさいしょのひです。","hint":"「1ばんめの」という序数"},{"sentence":"He is the ( ) tallest boy in our class.","blank":"second","options":["second","two","twice","two's"],"ja":"かれはクラスでにばんめにせがたかいおとこのこです。","hint":"「2ばんめの」という序数"},{"sentence":"This elephant is ( ) than that one.","blank":"bigger","options":["big","bigger","biggest","more big"],"ja":"このゾウはあのゾウよりおおきいです。","hint":"big の比較級"},{"sentence":"This is the ( ) mountain in Japan.","blank":"highest","options":["high","higher","highest","most high"],"ja":"これはにほんでいちばんたかいやまです。","hint":"high の最上級"},{"sentence":"My brother runs ( ) than I do.","blank":"faster","options":["fast","faster","fastest","more fast"],"ja":"わたしのあにはわたしよりはやくはしります。","hint":"fast の比較級"},{"sentence":"This question is the ( ) of all.","blank":"easiest","options":["easy","easier","easiest","more easy"],"ja":"このもんだいはぜんぶのなかでいちばんかんたんです。","hint":"easy の最上級"},{"sentence":"Today is ( ) than yesterday.","blank":"colder","options":["cold","colder","coldest","more cold"],"ja":"きょうはきのうよりさむいです。","hint":"cold の比較級"},{"sentence":"This is the ( ) book I have ever read.","blank":"most interesting","options":["interesting","more interesting","most interesting","interestingest"],"ja":"これはいままでよんだなかでいちばんおもしろいほんです。","hint":"interesting の最上級（mostを使う）"},{"sentence":"I have a ( ).","blank":"headache","options":["headache","head pain","head ache","headpain"],"ja":"わたしはあたまがいたいです。","hint":"「頭痛」という名詞"},{"sentence":"She has a ( ).","blank":"stomachache","options":["stomachache","stomach pain","bellyache","stomach ache"],"ja":"かのじょはおなかがいたいです。","hint":"「腹痛」という名詞"},{"sentence":"I have a ( ) and I can't go to school.","blank":"fever","options":["fever","cold","cough","headache"],"ja":"わたしはねつがあるのでがっこうにいけません。","hint":"「熱」という名詞"},{"sentence":"My ( ) hurts because I ran too much.","blank":"leg","options":["leg","arm","head","eye"],"ja":"はしりすぎてあしがいたいです。","hint":"「あし（脚）」という名詞"},{"sentence":"He has a bad ( ) and keeps coughing.","blank":"cough","options":["cough","cold","fever","cut"],"ja":"かれはひどいせきをしています。","hint":"「せき」という名詞"},{"sentence":"I want to be a ( ) and help sick animals.","blank":"vet","options":["vet","cook","pilot","singer"],"ja":"わたしはじゅういになってびょうきのどうぶつをたすけたいです。","hint":"「じゅうい」という職業"},{"sentence":"She wants to be a ( ) and fly an airplane.","blank":"pilot","options":["pilot","vet","nurse","baker"],"ja":"かのじょはパイロットになってひこうきをそうじゅうしたいです。","hint":"「パイロット」という職業"},{"sentence":"My dream is to be a ( ) like my mother.","blank":"nurse","options":["nurse","police officer","farmer","artist"],"ja":"わたしのゆめはははのようにかんごしになることです。","hint":"「かんごし」という職業"},{"sentence":"He works as a ( ) and grows rice.","blank":"farmer","options":["farmer","baker","driver","teacher"],"ja":"かれはのうかでこめをそだてています。","hint":"「のうか」という職業"},{"sentence":"I want to be a ( ) and bake delicious cakes.","blank":"baker","options":["baker","cook","vet","nurse"],"ja":"わたしはパンやさんになっておいしいケーキをやきたいです。","hint":"「パンやさん」という職業"},{"sentence":"She is from ( ).","blank":"Canada","options":["Canada","Canadian","Canadians","Canadas"],"ja":"かのじょはカナダしゅっしんです。","hint":"国名（カナダ）"},{"sentence":"She is ( ).","blank":"Canadian","options":["Canadian","Canada","Canadians","Canadaian"],"ja":"かのじょはカナダじんです。","hint":"国籍をあらわすことば"},{"sentence":"He is from ( ) and speaks French.","blank":"France","options":["France","French","Frances","Franch"],"ja":"かれはフランスしゅっしんでフランスごをはなします。","hint":"国名（フランス）"},{"sentence":"My friend is ( ) and lives in Sydney.","blank":"Australian","options":["Australian","Australia","Australias","Austrelian"],"ja":"わたしのともだちはオーストラリアじんでシドニーにすんでいます。","hint":"国籍をあらわすことば"},{"sentence":"They are from ( ) and they love sushi.","blank":"Japan","options":["Japan","Japanese","Japans","Japaness"],"ja":"かれらはにほんしゅっしんでおすしがだいすきです。","hint":"国名（日本）"},{"sentence":"I ( ) my homework two hours ago.","blank":"finished","options":["finish","finishes","finished","finishing"],"ja":"わたしは2じかんまえにしゅくだいをおえました。","hint":"「おえた」（過去形）"},{"sentence":"We ( ) a great time at the festival last week.","blank":"had","options":["have","has","had","having"],"ja":"わたしたちはせんしゅうおまつりでたのしいじかんをすごしました。","hint":"「もった・すごした」（過去形）"},{"sentence":"She ( ) to America last summer.","blank":"flew","options":["fly","flies","flew","flying"],"ja":"かのじょはさくねんのなつアメリカへひこうきでいきました。","hint":"「とんだ」（過去形）"},{"sentence":"He ( ) a beautiful picture yesterday.","blank":"drew","options":["draw","draws","drew","drawing"],"ja":"かれはきのううつくしいえをかきました。","hint":"「えがいた」（過去形）"},{"sentence":"I ( ) my keys this morning, but I found them later.","blank":"lost","options":["lose","loses","lost","losing"],"ja":"わたしはけさかぎをなくしましたが、あとでみつけました。","hint":"「なくした」（過去形）"}];
+const OPPOSITE_PAIRS=[{"a": "big", "b": "small", "ja_a": "おおきい", "ja_b": "ちいさい"}, {"a": "long", "b": "short", "ja_a": "ながい", "ja_b": "みじかい・ひくい"}, {"a": "tall", "b": "short", "ja_a": "せがたかい", "ja_b": "みじかい・ひくい"}, {"a": "fast", "b": "slow", "ja_a": "はやい", "ja_b": "おそい"}, {"a": "hot", "b": "cold", "ja_a": "あつい", "ja_b": "さむい・つめたい"}, {"a": "warm", "b": "cool", "ja_a": "あたたかい", "ja_b": "すずしい"}, {"a": "good", "b": "bad", "ja_a": "よい", "ja_b": "わるい"}, {"a": "new", "b": "old", "ja_a": "あたらしい", "ja_b": "ふるい・としをとった"}, {"a": "clean", "b": "dirty", "ja_a": "きれい", "ja_b": "きたない"}, {"a": "easy", "b": "difficult", "ja_a": "かんたん", "ja_b": "むずかしい"}, {"a": "strong", "b": "weak", "ja_a": "つよい", "ja_b": "よわい"}, {"a": "right", "b": "wrong", "ja_a": "ただしい・みぎ", "ja_b": "まちがい"}, {"a": "free", "b": "busy", "ja_a": "ひま・じゆう", "ja_b": "いそがしい"}, {"a": "same", "b": "different", "ja_a": "おなじ", "ja_b": "ちがう"}, {"a": "deep", "b": "shallow", "ja_a": "ふかい", "ja_b": "あさい"}, {"a": "loud", "b": "quiet", "ja_a": "うるさい", "ja_b": "しずかな"}, {"a": "soft", "b": "hard", "ja_a": "やわらかい", "ja_b": "かたい"}, {"a": "light", "b": "dark", "ja_a": "かるい・あかるい", "ja_b": "くらい"}, {"a": "huge", "b": "tiny", "ja_a": "とてもおおきい", "ja_b": "とてもちいさい"}, {"a": "rich", "b": "poor", "ja_a": "おかねもち", "ja_b": "まずしい"}, {"a": "young", "b": "old", "ja_a": "わかい", "ja_b": "ふるい・としをとった"}, {"a": "expensive", "b": "cheap", "ja_a": "ねだんがたかい", "ja_b": "やすい"}, {"a": "safe", "b": "dangerous", "ja_a": "あんぜん", "ja_b": "きけん"}, {"a": "true", "b": "false", "ja_a": "ほんとう", "ja_b": "うそ"}, {"a": "wet", "b": "dry", "ja_a": "ぬれた", "ja_b": "かわいた"}, {"a": "full", "b": "empty", "ja_a": "いっぱい・おなかいっぱい", "ja_b": "から"}, {"a": "always", "b": "never", "ja_a": "いつも", "ja_b": "けっして〜ない"}, {"a": "happy", "b": "sad", "ja_a": "うれしい", "ja_b": "かなしい"}, {"a": "sweet", "b": "bitter", "ja_a": "あまい", "ja_b": "にがい"}, {"a": "early", "b": "late", "ja_a": "はやい（時間）", "ja_b": "おそい（時間）"}, {"a": "wonderful", "b": "terrible", "ja_a": "すばらしい", "ja_b": "ひどい"}, {"a": "interesting", "b": "boring", "ja_a": "おもしろい", "ja_b": "たいくつ"}, {"a": "noisy", "b": "quiet", "ja_a": "うるさい", "ja_b": "しずかな"}, {"a": "narrow", "b": "wide", "ja_a": "せまい", "ja_b": "ひろい"}, {"a": "heavy", "b": "light", "ja_a": "おもい", "ja_b": "かるい・あかるい"}, {"a": "beautiful", "b": "ugly", "ja_a": "うつくしい", "ja_b": "みにくい"}, {"a": "kind", "b": "mean", "ja_a": "やさしい", "ja_b": "いじわる"}, {"a": "smart", "b": "silly", "ja_a": "かしこい", "ja_b": "おろかな"}, {"a": "healthy", "b": "sick", "ja_a": "けんこう", "ja_b": "びょうき"}, {"a": "useful", "b": "useless", "ja_a": "べんり", "ja_b": "やくにたたない"}, {"a": "sunny", "b": "cloudy", "ja_a": "はれ", "ja_b": "くもり"}, {"a": "hungry", "b": "full", "ja_a": "おなかがすいた", "ja_b": "いっぱい・おなかいっぱい"}, {"a": "open", "b": "closed", "ja_a": "あいている", "ja_b": "しまっている"}, {"a": "up", "b": "down", "ja_a": "うえ", "ja_b": "した"}, {"a": "left", "b": "right", "ja_a": "ひだり", "ja_b": "ただしい・みぎ"}, {"a": "near", "b": "far", "ja_a": "ちかい", "ja_b": "とおい"}, {"a": "first", "b": "last", "ja_a": "さいしょ", "ja_b": "さいご"}, {"a": "many", "b": "few", "ja_a": "おおい", "ja_b": "すくない"}, {"a": "in", "b": "out", "ja_a": "なか", "ja_b": "そと"}, {"a": "come", "b": "go", "ja_a": "くる", "ja_b": "いく"}];
+const WH_QUESTIONS=[{"wh": "What", "q": "What is your name?", "ja": "なまえはなんですか。", "answer": "My name is John.", "options": ["My name is John.", "It's Monday.", "At school.", "I'm fine."], "tip": "What は「なに」→ ものごとをこたえる"}, {"wh": "What", "q": "What is this?", "ja": "これはなんですか。", "answer": "It's a camera.", "options": ["It's a camera.", "In the park.", "At three.", "He's my friend."], "tip": "What は「なに」→ ものごとをこたえる"}, {"wh": "What", "q": "What do you have in your bag?", "ja": "かばんになにをもっていますか。", "answer": "A history book.", "options": ["A history book.", "On Monday.", "At the library.", "She's my sister."], "tip": "What は「なに」→ ものごとをこたえる"}, {"wh": "What", "q": "What are you doing?", "ja": "なにをしていますか。", "answer": "I'm reading a book.", "options": ["I'm reading a book.", "It's mine.", "On Maple Street.", "For two hours."], "tip": "What は「なに」→ ものごとをこたえる"}, {"wh": "What", "q": "What does your mother do?", "ja": "おかあさんのしごとはなんですか。", "answer": "She works at a bank.", "options": ["She works at a bank.", "She's in the kitchen.", "She likes cats.", "She has brown hair."], "tip": "What は「なに」→ ものごとをこたえる"}, {"wh": "What", "q": "What is your favorite sport?", "ja": "すきなスポーツはなんですか。", "answer": "Soccer.", "options": ["Soccer.", "In the gym.", "On Saturday.", "With my friends."], "tip": "What は「なに」→ ものごとをこたえる"}, {"wh": "What time", "q": "What time is it?", "ja": "なんじですか。", "answer": "It's three thirty.", "options": ["It's three thirty.", "It's Sunday.", "For two hours.", "At the station."], "tip": "What time は「なんじ」→ 時こくをこたえる"}, {"wh": "What time", "q": "What time do you go to bed?", "ja": "なんじにねますか。", "answer": "At nine o'clock.", "options": ["At nine o'clock.", "In my room.", "It's late.", "Every night."], "tip": "What time は「なんじ」→ 時こくをこたえる"}, {"wh": "Where", "q": "Where is your sister?", "ja": "おねえさんはどこですか。", "answer": "She's at home.", "options": ["She's at home.", "She's thirteen.", "It's Friday.", "She likes music."], "tip": "Where は「どこ」→ ばしょをこたえる"}, {"wh": "Where", "q": "Where do you live?", "ja": "どこにすんでいますか。", "answer": "On Maple Street.", "options": ["On Maple Street.", "At seven.", "With my dog.", "It's big."], "tip": "Where は「どこ」→ ばしょをこたえる"}, {"wh": "Where", "q": "Where are you going?", "ja": "どこへいくのですか。", "answer": "To the library.", "options": ["To the library.", "For two years.", "It's cold.", "About ten."], "tip": "Where は「どこ」→ ばしょをこたえる"}, {"wh": "Where", "q": "Where is my pen?", "ja": "わたしのペンはどこですか。", "answer": "It's on the table.", "options": ["It's on the table.", "It's mine.", "At six o'clock.", "It's new."], "tip": "Where は「どこ」→ ばしょをこたえる"}, {"wh": "Where", "q": "Where do you play soccer?", "ja": "どこでサッカーをしますか。", "answer": "In the park.", "options": ["In the park.", "On Sunday.", "With Tom.", "Every week."], "tip": "Where は「どこ」→ ばしょをこたえる"}, {"wh": "When", "q": "When is your birthday?", "ja": "たんじょうびはいつですか。", "answer": "It's in May.", "options": ["It's in May.", "It's a cake.", "At school.", "It's nice."], "tip": "When は「いつ」→ 時をこたえる"}, {"wh": "When", "q": "When are your piano lessons?", "ja": "ピアノのレッスンはいつですか。", "answer": "On Tuesdays.", "options": ["On Tuesdays.", "For two years.", "I play jazz.", "In my room."], "tip": "When は「いつ」→ 時をこたえる"}, {"wh": "When", "q": "When do you get up?", "ja": "なんじにおきますか。", "answer": "At six thirty.", "options": ["At six thirty.", "In my room.", "By bus.", "It's early."], "tip": "When は「いつ」→ 時をこたえる"}, {"wh": "When", "q": "When does the movie start?", "ja": "えいがはいつはじまりますか。", "answer": "At four o'clock.", "options": ["At four o'clock.", "At the theater.", "It's fun.", "Two tickets."], "tip": "When は「いつ」→ 時をこたえる"}, {"wh": "When", "q": "When do you study English?", "ja": "いつえいごをべんきょうしますか。", "answer": "After dinner.", "options": ["After dinner.", "In my notebook.", "With my friend.", "It's easy."], "tip": "When は「いつ」→ 時をこたえる"}, {"wh": "Who", "q": "Who is that girl?", "ja": "あのおんなのこはだれですか。", "answer": "She's my sister.", "options": ["She's my sister.", "It's a dog.", "In the kitchen.", "At two o'clock."], "tip": "Who は「だれ」→ 人をこたえる"}, {"wh": "Who", "q": "Who is playing the piano?", "ja": "だれがピアノをひいていますか。", "answer": "My brother is.", "options": ["My brother is.", "In the music room.", "It's nice.", "Every day."], "tip": "Who は「だれ」→ 人をこたえる"}, {"wh": "Who", "q": "Who do you go to school with?", "ja": "だれとがっこうへいきますか。", "answer": "With Kenji.", "options": ["With Kenji.", "By bike.", "At eight.", "It's near."], "tip": "Who は「だれ」→ 人をこたえる"}, {"wh": "Who", "q": "Who is your English teacher?", "ja": "えいごのせんせいはだれですか。", "answer": "Mr. Miller.", "options": ["Mr. Miller.", "At a high school.", "It's fun.", "On Monday."], "tip": "Who は「だれ」→ 人をこたえる"}, {"wh": "Whose", "q": "Whose bag is this?", "ja": "これはだれのかばんですか。", "answer": "It's mine.", "options": ["It's mine.", "It's black.", "In the classroom.", "It's new."], "tip": "Whose は「だれの」→ もちぬしをこたえる"}, {"wh": "Whose", "q": "Whose cat is that?", "ja": "あれはだれのねこですか。", "answer": "It's Yuki's.", "options": ["It's Yuki's.", "It's cute.", "Under the table.", "I like cats."], "tip": "Whose は「だれの」→ もちぬしをこたえる"}, {"wh": "How many", "q": "How many brothers do you have?", "ja": "きょうだいはなんにんいますか。", "answer": "I have two.", "options": ["I have two.", "They are tall.", "At home.", "They like soccer."], "tip": "How many は「いくつ」→ かずをこたえる"}, {"wh": "How many", "q": "How many books do you read?", "ja": "ほんをなんさつよみますか。", "answer": "About ten.", "options": ["About ten.", "In the library.", "They're fun.", "On Sunday."], "tip": "How many は「いくつ」→ かずをこたえる"}, {"wh": "How many", "q": "How many pencils are in the box?", "ja": "はこにえんぴつはなんぼんありますか。", "answer": "Five.", "options": ["Five.", "It's red.", "On the desk.", "They're new."], "tip": "How many は「いくつ」→ かずをこたえる"}, {"wh": "How old", "q": "How old are you?", "ja": "なんさいですか。", "answer": "I'm eleven.", "options": ["I'm eleven.", "I'm fine.", "It's old.", "At eleven."], "tip": "How old は「なんさい」→ 年れいをこたえる"}, {"wh": "How old", "q": "How old is your dog?", "ja": "いぬはなんさいですか。", "answer": "He's one year old.", "options": ["He's one year old.", "He's brown.", "He's cute.", "In the garden."], "tip": "How old は「なんさい」→ 年れいをこたえる"}, {"wh": "How much", "q": "How much is this bag?", "ja": "このかばんはいくらですか。", "answer": "It's twenty dollars.", "options": ["It's twenty dollars.", "It's big.", "At the store.", "It's black."], "tip": "How much は「いくら」→ ねだんをこたえる"}, {"wh": "How much", "q": "How much is the ticket?", "ja": "チケットはいくらですか。", "answer": "Five dollars.", "options": ["Five dollars.", "At three o'clock.", "It's a movie.", "Two tickets."], "tip": "How much は「いくら」→ ねだんをこたえる"}, {"wh": "Yes/No", "q": "Do you like dogs?", "ja": "いぬはすきですか。", "answer": "Yes, I do.", "options": ["Yes, I do.", "Yes, I am.", "It's a dog.", "At home."], "tip": "Do/Are/Can ではじまる → Yes か No でこたえる"}, {"wh": "Yes/No", "q": "Are you a student?", "ja": "がくせいですか。", "answer": "Yes, I am.", "options": ["Yes, I am.", "Yes, I do.", "I like history.", "At school."], "tip": "Do/Are/Can ではじまる → Yes か No でこたえる"}, {"wh": "Yes/No", "q": "Can you swim?", "ja": "およげますか。", "answer": "Yes, I can.", "options": ["Yes, I can.", "Yes, I do.", "In the pool.", "I like it."], "tip": "Do/Are/Can ではじまる → Yes か No でこたえる"}, {"wh": "Yes/No", "q": "Does your father cook?", "ja": "おとうさんはりょうりをしますか。", "answer": "No, he doesn't.", "options": ["No, he doesn't.", "No, he isn't.", "He's a cook.", "In the kitchen."], "tip": "Do/Are/Can ではじまる → Yes か No でこたえる"}, {"wh": "Yes/No", "q": "Is this your book?", "ja": "これはあなたのほんですか。", "answer": "No, it isn't.", "options": ["No, it isn't.", "No, I don't.", "It's a book.", "On the desk."], "tip": "Do/Are/Can ではじまる → Yes か No でこたえる"}, {"wh": "さそう", "q": "Let's go to the pool this afternoon.", "ja": "きょうのごご プールへいこう。", "answer": "Sorry, I can't swim.", "options": ["Sorry, I can't swim.", "That's a good idea.", "It's three o'clock.", "I like that movie."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "Let's go to a movie on Sunday.", "ja": "にちようびにえいがへいこう。", "answer": "Sorry, I have a lot of homework.", "options": ["Sorry, I have a lot of homework.", "I go by train.", "It's five dollars.", "He's my friend."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "Let's go to the beach.", "ja": "うみへいこう。", "answer": "Good idea.", "options": ["Good idea.", "Good job.", "Excuse me.", "You're welcome."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "Let's play soccer after school.", "ja": "ほうかごサッカーをしよう。", "answer": "OK, let's go.", "options": ["OK, let's go.", "It's on the desk.", "She's my sister.", "At eight o'clock."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "Let's eat lunch together.", "ja": "いっしょにひるごはんをたべよう。", "answer": "Sure. I'm hungry.", "options": ["Sure. I'm hungry.", "Yes, I can.", "In the kitchen.", "It's Monday."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "Let's study English together.", "ja": "いっしょにえいごをべんきょうしよう。", "answer": "That's a good idea.", "options": ["That's a good idea.", "I'm eleven.", "On Maple Street.", "It's a book."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "How about going to the park?", "ja": "こうえんへいくのはどう？", "answer": "Sounds good.", "options": ["Sounds good.", "It's a park.", "Yes, I do.", "At the park."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "さそう", "q": "Let's go shopping tomorrow.", "ja": "あしたかいものへいこう。", "answer": "Sorry, I'm busy tomorrow.", "options": ["Sorry, I'm busy tomorrow.", "It's tomorrow.", "I have two.", "She's at home."], "tip": "Let's 〜 は「〜しよう」→ さんせい か ことわる"}, {"wh": "たのむ", "q": "Can you help me?", "ja": "てつだってくれますか。", "answer": "Sure.", "options": ["Sure.", "Yes, I can swim.", "It's mine.", "At school."], "tip": "Can you 〜? は「〜してくれる？」→ ひきうける か ことわる"}, {"wh": "たのむ", "q": "Can you cook well?", "ja": "じょうずにりょうりできますか。", "answer": "Yes, I can.", "options": ["Yes, I can.", "Yes, I do.", "In the kitchen.", "It's delicious."], "tip": "Can you 〜? は「〜してくれる？」→ ひきうける か ことわる"}, {"wh": "たのむ", "q": "Can you open the window?", "ja": "まどをあけてくれますか。", "answer": "All right.", "options": ["All right.", "It's a window.", "Yes, I am.", "On the wall."], "tip": "Can you 〜? は「〜してくれる？」→ ひきうける か ことわる"}, {"wh": "たのむ", "q": "Please pass me the salt.", "ja": "しおをとってください。", "answer": "Here you are.", "options": ["Here you are.", "It's salty.", "I like salt.", "In the kitchen."], "tip": "Can you 〜? は「〜してくれる？」→ ひきうける か ことわる"}, {"wh": "たのむ", "q": "Can you carry this bag for me?", "ja": "このかばんをはこんでくれますか。", "answer": "No problem.", "options": ["No problem.", "It's black.", "Yes, I have.", "At the store."], "tip": "Can you 〜? は「〜してくれる？」→ ひきうける か ことわる"}, {"wh": "たのむ", "q": "Please wait here.", "ja": "ここでまっていてください。", "answer": "OK.", "options": ["OK.", "It's here.", "Yes, I do.", "At three."], "tip": "Can you 〜? は「〜してくれる？」→ ひきうける か ことわる"}, {"wh": "きょか", "q": "Can I use your eraser?", "ja": "けしごむをつかってもいい？", "answer": "Sure. Here you are.", "options": ["Sure. Here you are.", "Yes, I can.", "It's an eraser.", "In my bag."], "tip": "Can I 〜? は「〜してもいい？」→ ゆるす か ことわる"}, {"wh": "きょか", "q": "Can I have one?", "ja": "ひとつもらってもいい？", "answer": "Yes, of course.", "options": ["Yes, of course.", "Yes, I do.", "It's one.", "At the store."], "tip": "Can I 〜? は「〜してもいい？」→ ゆるす か ことわる"}, {"wh": "きょか", "q": "Can I use your pen?", "ja": "ペンをかしてくれる？", "answer": "Sorry, I don't have one.", "options": ["Sorry, I don't have one.", "Yes, it can.", "Thank you.", "I like juice."], "tip": "Can I 〜? は「〜してもいい？」→ ゆるす か ことわる"}, {"wh": "きょか", "q": "Can I open the door?", "ja": "ドアをあけてもいい？", "answer": "Sure.", "options": ["Sure.", "It's a door.", "Yes, I am.", "In the room."], "tip": "Can I 〜? は「〜してもいい？」→ ゆるす か ことわる"}, {"wh": "きょか", "q": "Can I watch TV now?", "ja": "いまテレビをみてもいい？", "answer": "No, you can't. Do your homework first.", "options": ["No, you can't. Do your homework first.", "Yes, I do.", "It's a TV.", "In the living room."], "tip": "Can I 〜? は「〜してもいい？」→ ゆるす か ことわる"}, {"wh": "きょか", "q": "Can I sit here?", "ja": "ここにすわってもいい？", "answer": "Yes, please.", "options": ["Yes, please.", "It's a chair.", "Yes, I can.", "At the table."], "tip": "Can I 〜? は「〜してもいい？」→ ゆるす か ことわる"}, {"wh": "おみせ", "q": "Can I help you?", "ja": "なにかおさがしですか。", "answer": "Yes. I want two hamburgers, please.", "options": ["Yes. I want two hamburgers, please.", "Who is he?", "What is this?", "Are you busy?"], "tip": "おみせのやりとり → ほしいもの や ねだんをこたえる"}, {"wh": "おみせ", "q": "Do you want some dessert?", "ja": "デザートはいかがですか。", "answer": "No, thank you.", "options": ["No, thank you.", "Yes, I am.", "It's a cake.", "At the restaurant."], "tip": "おみせのやりとり → ほしいもの や ねだんをこたえる"}, {"wh": "おみせ", "q": "Do you want some sandwiches?", "ja": "サンドイッチはいかがですか。", "answer": "No, thank you. I'm not hungry.", "options": ["No, thank you. I'm not hungry.", "To the cafeteria.", "You can't eat here.", "I like juice."], "tip": "おみせのやりとり → ほしいもの や ねだんをこたえる"}, {"wh": "おみせ", "q": "Here's your orange juice.", "ja": "オレンジジュースをどうぞ。", "answer": "Thank you.", "options": ["Thank you.", "Yes, it can.", "I don't have one.", "At the store."], "tip": "おみせのやりとり → ほしいもの や ねだんをこたえる"}, {"wh": "おみせ", "q": "That will be five dollars.", "ja": "5ドルになります。", "answer": "Here you are.", "options": ["Here you are.", "It's five.", "I like it.", "At the shop."], "tip": "おみせのやりとり → ほしいもの や ねだんをこたえる"}, {"wh": "おみせ", "q": "Would you like some tea?", "ja": "おちゃはいかがですか。", "answer": "Yes, please.", "options": ["Yes, please.", "Yes, I do.", "It's tea.", "In the cup."], "tip": "おみせのやりとり → ほしいもの や ねだんをこたえる"}, {"wh": "あいさつ", "q": "See you tomorrow.", "ja": "またあした。", "answer": "See you.", "options": ["See you.", "Nice to meet you.", "You're welcome.", "Here you are."], "tip": "あいさつには きまったこたえかたがある"}, {"wh": "あいさつ", "q": "Thank you very much.", "ja": "どうもありがとう。", "answer": "You're welcome.", "options": ["You're welcome.", "Nice to meet you.", "See you later.", "I'm fine."], "tip": "あいさつには きまったこたえかたがある"}, {"wh": "あいさつ", "q": "I'm sorry I'm late.", "ja": "おくれてごめんなさい。", "answer": "That's OK.", "options": ["That's OK.", "You're welcome.", "Nice to meet you.", "Here you are."], "tip": "あいさつには きまったこたえかたがある"}, {"wh": "あいさつ", "q": "Have a nice day.", "ja": "よい一日を。", "answer": "Thank you. You too.", "options": ["Thank you. You too.", "Yes, I do.", "It's nice.", "At school."], "tip": "あいさつには きまったこたえかたがある"}, {"wh": "あいさつ", "q": "Good night, Mom.", "ja": "おやすみ、おかあさん。", "answer": "Good night. Sleep well.", "options": ["Good night. Sleep well.", "Good morning.", "Nice to meet you.", "You're welcome."], "tip": "あいさつには きまったこたえかたがある"}, {"wh": "あいさつ", "q": "This is my friend, Ken.", "ja": "こちらはともだちのケンです。", "answer": "Nice to meet you.", "options": ["Nice to meet you.", "See you tomorrow.", "You're welcome.", "Here you are."], "tip": "あいさつには きまったこたえかたがある"}, {"wh": "きもち", "q": "I love this song.", "ja": "このうたがだいすきです。", "answer": "Me, too.", "options": ["Me, too.", "Here you are.", "You're welcome.", "See you."], "tip": "あいてのことばに あいづちをうつ"}, {"wh": "きもち", "q": "My favorite subject is English.", "ja": "すきなかもくはえいごです。", "answer": "Really? I like math.", "options": ["Really? I like math.", "Here you are.", "Good night.", "You're welcome."], "tip": "あいてのことばに あいづちをうつ"}, {"wh": "きもち", "q": "I can play the guitar.", "ja": "ギターがひけます。", "answer": "That's great.", "options": ["That's great.", "Excuse me.", "Here you are.", "Good night."], "tip": "あいてのことばに あいづちをうつ"}, {"wh": "きもち", "q": "This movie is great.", "ja": "このえいがはすばらしい。", "answer": "I think so, too.", "options": ["I think so, too.", "About two hours.", "At my friend's house.", "I like books."], "tip": "あいてのことばに あいづちをうつ"}, {"wh": "きもち", "q": "I got 100 on the test.", "ja": "テストで100てんとりました。", "answer": "Good job!", "options": ["Good job!", "Excuse me.", "Good idea.", "Here you are."], "tip": "あいてのことばに あいづちをうつ"}, {"wh": "How", "q": "How do you go to school?", "ja": "どうやってがっこうへいきますか。", "answer": "By bus.", "options": ["By bus.", "At eight.", "It's near.", "With Ken."], "tip": "How は「どう・どうやって」→ ようすや ほうほうをこたえる"}, {"wh": "How", "q": "How is the weather in Osaka?", "ja": "おおさかのてんきはどうですか。", "answer": "It's sunny and warm.", "options": ["It's sunny and warm.", "It's a city.", "At noon.", "I like Osaka."], "tip": "How は「どう・どうやって」→ ようすや ほうほうをこたえる"}, {"wh": "How many", "q": "How many pencils do you have?", "ja": "えんぴつをなんぼんもっていますか。", "answer": "Three.", "options": ["Three.", "They're new.", "In my bag.", "Yes, I do."], "tip": "How many は「いくつ」→ かずをこたえる"}, {"wh": "Where", "q": "Where do you eat lunch?", "ja": "どこでひるごはんをたべますか。", "answer": "In the cafeteria.", "options": ["In the cafeteria.", "At twelve.", "With my friends.", "It's delicious."], "tip": "Where は「どこ」→ ばしょをこたえる"}, {"wh": "When", "q": "When do you play tennis?", "ja": "いつテニスをしますか。", "answer": "On Saturdays.", "options": ["On Saturdays.", "In the park.", "With Aki.", "It's fun."], "tip": "When は「いつ」→ 時をこたえる"}, {"wh": "Who", "q": "Who made this cake?", "ja": "だれがこのケーキをつくりましたか。", "answer": "My mother did.", "options": ["My mother did.", "It's delicious.", "In the kitchen.", "Yesterday."], "tip": "Who は「だれ」→ 人をこたえる"}, {"wh": "What", "q": "What are you doing, Judy?", "ja": "ジュディ、なにをしているの。", "answer": "I'm studying.", "options": ["I'm studying.", "On Monday.", "In math class.", "I can speak well."], "tip": "What は「なに」→ ものごとをこたえる"}];
+const FILL_QUESTIONS=[{"sentence":"I ( ) to school every day.","blank":"go","options":["go","goes","went","going"],"ja":"わたしはまいにちがっこうへいきます。","hint":"「いく」という動詞"},{"sentence":"She ( ) a cat.","blank":"has","options":["has","have","had","having"],"ja":"かのじょはねこをかっています。","hint":"「もっている」という動詞"},{"sentence":"We ( ) soccer on Sundays.","blank":"play","options":["play","plays","played","playing"],"ja":"わたしたちはにちようびにサッカーをします。","hint":"「する・あそぶ」という動詞"},{"sentence":"He ( ) very fast.","blank":"runs","options":["run","runs","ran","running"],"ja":"かれはとてもはやくはしります。","hint":"「はしる」という動詞"},{"sentence":"My mother ( ) dinner every evening.","blank":"cooks","options":["cook","cooks","cooked","cooking"],"ja":"おかあさんはまいばんゆうごはんをつくります。","hint":"「つくる・りょうりする」という動詞"},{"sentence":"I ( ) happy today.","blank":"am","options":["am","is","are","be"],"ja":"わたしはきょうしあわせです。","hint":"be動詞（わたしは）"},{"sentence":"They ( ) students.","blank":"are","options":["am","is","are","be"],"ja":"かれらはがくせいです。","hint":"be動詞（かれらは）"},{"sentence":"My dog ( ) very cute.","blank":"is","options":["am","is","are","be"],"ja":"わたしのいぬはとてもかわいいです。","hint":"be動詞（ものは）"},{"sentence":"I like ( ) very much.","blank":"music","options":["music","musical","musician","musics"],"ja":"わたしはおんがくがとてもすきです。","hint":"「おんがく」という名詞"},{"sentence":"She can ( ) the piano.","blank":"play","options":["play","plays","played","playing"],"ja":"かのじょはピアノをひくことができます。","hint":"canのあとの動詞"},{"sentence":"I want to ( ) a doctor.","blank":"be","options":["be","am","is","are"],"ja":"わたしはいしゃになりたいです。","hint":"want to のあとの動詞"},{"sentence":"Let's ( ) to the park.","blank":"go","options":["go","goes","went","going"],"ja":"こうえんへいきましょう。","hint":"Let's のあとの動詞"},{"sentence":"I have ( ) brothers.","blank":"two","options":["two","second","twice","twos"],"ja":"わたしにはおとうとが2にんいます。","hint":"「ふたつ・2人」という数字"},{"sentence":"She is ( ) than me.","blank":"taller","options":["tall","taller","tallest","the tall"],"ja":"かのじょはわたしよりせがたかいです。","hint":"「〜より」のくらべかた"},{"sentence":"I ( ) TV last night.","blank":"watched","options":["watch","watches","watched","watching"],"ja":"わたしはゆうべテレビをみました。","hint":"「みた」（過去形）"},{"sentence":"He ( ) to the library yesterday.","blank":"went","options":["go","goes","went","going"],"ja":"かれはきのうとしょかんへいきました。","hint":"「いった」（過去形）"},{"sentence":"I ( ) breakfast this morning.","blank":"ate","options":["eat","eats","ate","eating"],"ja":"わたしはけさあさごはんをたべました。","hint":"「たべた」（過去形）"},{"sentence":"What time do you ( ) up?","blank":"get","options":["get","gets","got","getting"],"ja":"あなたはなんじにおきますか？","hint":"「おきる・起きあがる」"},{"sentence":"I usually ( ) to bed at ten.","blank":"go","options":["go","goes","went","going"],"ja":"わたしはたいてい10じにねます。","hint":"「ねる・いく」という動詞"},{"sentence":"My favorite ( ) is soccer.","blank":"sport","options":["sport","sports","sporting","sported"],"ja":"わたしのすきなスポーツはサッカーです。","hint":"「スポーツ」という名詞"},{"sentence":"I ( ) a letter to my friend.","blank":"wrote","options":["write","writes","wrote","writing"],"ja":"わたしはともだちに手紙をかきました。","hint":"「かいた」（過去形）"},{"sentence":"She ( ) English very well.","blank":"speaks","options":["speak","speaks","spoke","speaking"],"ja":"かのじょはえいごをとてもじょうずにはなします。","hint":"「はなす」という動詞"},{"sentence":"There ( ) a park near my house.","blank":"is","options":["am","is","are","be"],"ja":"わたしのいえのちかくにこうえんがあります。","hint":"There is / are の使い方"},{"sentence":"There ( ) many students in the class.","blank":"are","options":["am","is","are","be"],"ja":"クラスにはたくさんのせいとがいます。","hint":"複数のときのThere is / are"},{"sentence":"I like ( ) books.","blank":"reading","options":["read","reads","readings","reading"],"ja":"わたしはほんをよむのがすきです。","hint":"like のあとの動名詞（〜ing）"},{"sentence":"She is good ( ) math.","blank":"at","options":["at","in","on","to"],"ja":"かのじょはすうがくがとくいです。","hint":"「good at 〜」得意という表現"},{"sentence":"I go to school ( ) bus.","blank":"by","options":["by","on","in","with"],"ja":"わたしはバスでがっこうへいきます。","hint":"「〜で（乗り物）」という前置詞"},{"sentence":"He lives ( ) Osaka.","blank":"in","options":["in","at","on","to"],"ja":"かれはおおさかにすんでいます。","hint":"「〜に（場所）」という前置詞"},{"sentence":"I was born ( ) April.","blank":"in","options":["in","at","on","to"],"ja":"わたしは4がつにうまれました。","hint":"「月に」という前置詞"},{"sentence":"My birthday is ( ) March 3.","blank":"on","options":["in","at","on","to"],"ja":"わたしのたんじょうびは3がつ3にちです。","hint":"「日にちに」という前置詞"},{"sentence":"School starts ( ) eight o'clock.","blank":"at","options":["in","at","on","to"],"ja":"がっこうは8じにはじまります。","hint":"「〜時に」という前置詞"},{"sentence":"I ( ) a new bag yesterday.","blank":"bought","options":["buy","buys","bought","buying"],"ja":"わたしはきのうあたらしいかばんをかいました。","hint":"「かった」（過去形）"},{"sentence":"She ( ) her homework before dinner.","blank":"did","options":["do","does","did","doing"],"ja":"かのじょはゆうごはんのまえにしゅくだいをしました。","hint":"「した」（過去形）"},{"sentence":"I can ( ) fast.","blank":"run","options":["run","runs","ran","running"],"ja":"わたしははやくはしることができます。","hint":"canのあとの動詞"},{"sentence":"Please ( ) the door.","blank":"open","options":["open","opens","opened","opening"],"ja":"ドアをあけてください。","hint":"Please のあとの動詞"},{"sentence":"Don't ( ) in the library.","blank":"run","options":["run","runs","ran","running"],"ja":"としょかんのなかではしってはいけません。","hint":"Don't のあとの動詞"},{"sentence":"How ( ) is this bag?","blank":"much","options":["much","many","more","most"],"ja":"このかばんはいくらですか？","hint":"「いくら」という値段を聞く表現"},{"sentence":"I have ( ) apples.","blank":"some","options":["some","any","much","many"],"ja":"わたしはりんごをいくつかもっています。","hint":"「いくつかの」という言葉"},{"sentence":"Do you ( ) any brothers?","blank":"have","options":["have","has","had","having"],"ja":"あなたにはおとうとがいますか？","hint":"「もっている」（あなたは）"},{"sentence":"I ( ) a bike to school.","blank":"ride","options":["ride","rides","rode","riding"],"ja":"わたしはじてんしゃでがっこうへいきます。","hint":"「のる」という動詞"},{"sentence":"My birthday is on May ( ).","blank":"5th","options":["5th","five","fifth","5"],"ja":"わたしのたんじょうびは5がつ5かです。","hint":"序数（5番目）のつづり"},{"sentence":"Today is October ( ).","blank":"31st","options":["31st","31","thirty","31th"],"ja":"きょうは10がつ31にちです。","hint":"序数（31番目）のつづり"},{"sentence":"This is the ( ) day of school.","blank":"first","options":["first","one","once","oneth"],"ja":"きょうはがっこうのさいしょのひです。","hint":"「1ばんめの」という序数"},{"sentence":"He is the ( ) tallest boy in our class.","blank":"second","options":["second","two","twice","two's"],"ja":"かれはクラスでにばんめにせがたかいおとこのこです。","hint":"「2ばんめの」という序数"},{"sentence":"This elephant is ( ) than that one.","blank":"bigger","options":["big","bigger","biggest","more big"],"ja":"このゾウはあのゾウよりおおきいです。","hint":"big の比較級"},{"sentence":"This is the ( ) mountain in Japan.","blank":"highest","options":["high","higher","highest","most high"],"ja":"これはにほんでいちばんたかいやまです。","hint":"high の最上級"},{"sentence":"My brother runs ( ) than I do.","blank":"faster","options":["fast","faster","fastest","more fast"],"ja":"わたしのあにはわたしよりはやくはしります。","hint":"fast の比較級"},{"sentence":"This question is the ( ) of all.","blank":"easiest","options":["easy","easier","easiest","more easy"],"ja":"このもんだいはぜんぶのなかでいちばんかんたんです。","hint":"easy の最上級"},{"sentence":"Today is ( ) than yesterday.","blank":"colder","options":["cold","colder","coldest","more cold"],"ja":"きょうはきのうよりさむいです。","hint":"cold の比較級"},{"sentence":"This is the ( ) book I have ever read.","blank":"most interesting","options":["interesting","more interesting","most interesting","interestingest"],"ja":"これはいままでよんだなかでいちばんおもしろいほんです。","hint":"interesting の最上級（mostを使う）"},{"sentence":"I have a ( ).","blank":"headache","options":["headache","head pain","head ache","headpain"],"ja":"わたしはあたまがいたいです。","hint":"「頭痛」という名詞"},{"sentence":"She has a ( ).","blank":"stomachache","options":["stomachache","stomach pain","bellyache","stomach ache"],"ja":"かのじょはおなかがいたいです。","hint":"「腹痛」という名詞"},{"sentence":"I have a ( ) and I can't go to school.","blank":"fever","options":["fever","cold","cough","headache"],"ja":"わたしはねつがあるのでがっこうにいけません。","hint":"「熱」という名詞"},{"sentence":"My ( ) hurts because I ran too much.","blank":"leg","options":["leg","arm","head","eye"],"ja":"はしりすぎてあしがいたいです。","hint":"「あし（脚）」という名詞"},{"sentence":"He has a bad ( ) and keeps coughing.","blank":"cough","options":["cough","cold","fever","cut"],"ja":"かれはひどいせきをしています。","hint":"「せき」という名詞"},{"sentence":"I want to be a ( ) and help sick animals.","blank":"vet","options":["vet","cook","pilot","singer"],"ja":"わたしはじゅういになってびょうきのどうぶつをたすけたいです。","hint":"「じゅうい」という職業"},{"sentence":"She wants to be a ( ) and fly an airplane.","blank":"pilot","options":["pilot","vet","nurse","baker"],"ja":"かのじょはパイロットになってひこうきをそうじゅうしたいです。","hint":"「パイロット」という職業"},{"sentence":"My dream is to be a ( ) like my mother.","blank":"nurse","options":["nurse","police officer","farmer","artist"],"ja":"わたしのゆめはははのようにかんごしになることです。","hint":"「かんごし」という職業"},{"sentence":"He works as a ( ) and grows rice.","blank":"farmer","options":["farmer","baker","driver","teacher"],"ja":"かれはのうかでこめをそだてています。","hint":"「のうか」という職業"},{"sentence":"I want to be a ( ) and bake delicious cakes.","blank":"baker","options":["baker","cook","vet","nurse"],"ja":"わたしはパンやさんになっておいしいケーキをやきたいです。","hint":"「パンやさん」という職業"},{"sentence":"She is from ( ).","blank":"Canada","options":["Canada","Canadian","Canadians","Canadas"],"ja":"かのじょはカナダしゅっしんです。","hint":"国名（カナダ）"},{"sentence":"She is ( ).","blank":"Canadian","options":["Canadian","Canada","Canadians","Canadaian"],"ja":"かのじょはカナダじんです。","hint":"国籍をあらわすことば"},{"sentence":"He is from ( ) and speaks French.","blank":"France","options":["France","French","Frances","Franch"],"ja":"かれはフランスしゅっしんでフランスごをはなします。","hint":"国名（フランス）"},{"sentence":"My friend is ( ) and lives in Sydney.","blank":"Australian","options":["Australian","Australia","Australias","Austrelian"],"ja":"わたしのともだちはオーストラリアじんでシドニーにすんでいます。","hint":"国籍をあらわすことば"},{"sentence":"They are from ( ) and they love sushi.","blank":"Japan","options":["Japan","Japanese","Japans","Japaness"],"ja":"かれらはにほんしゅっしんでおすしがだいすきです。","hint":"国名（日本）"},{"sentence":"I ( ) my homework two hours ago.","blank":"finished","options":["finish","finishes","finished","finishing"],"ja":"わたしは2じかんまえにしゅくだいをおえました。","hint":"「おえた」（過去形）"},{"sentence":"We ( ) a great time at the festival last week.","blank":"had","options":["have","has","had","having"],"ja":"わたしたちはせんしゅうおまつりでたのしいじかんをすごしました。","hint":"「もった・すごした」（過去形）"},{"sentence":"She ( ) to America last summer.","blank":"flew","options":["fly","flies","flew","flying"],"ja":"かのじょはさくねんのなつアメリカへひこうきでいきました。","hint":"「とんだ」（過去形）"},{"sentence":"He ( ) a beautiful picture yesterday.","blank":"drew","options":["draw","draws","drew","drawing"],"ja":"かれはきのううつくしいえをかきました。","hint":"「えがいた」（過去形）"},{"sentence":"I ( ) my keys this morning, but I found them later.","blank":"lost","options":["lose","loses","lost","losing"],"ja":"わたしはけさかぎをなくしましたが、あとでみつけました。","hint":"「なくした」（過去形）"},{"sentence": "Steven ( ) a high school student. He goes to junior high school.", "blank": "isn't", "options": ["isn't", "doesn't", "don't", "aren't"], "ja": "スティーブンはこうこうせいではありません。ちゅうがくせいです。", "hint": "「〜ではない」be動詞のうちけし（he）"},{"sentence": "Larry and Will ( ) in the gym.", "blank": "aren't", "options": ["aren't", "isn't", "don't", "doesn't"], "ja": "ラリーとウィルはたいいくかんにいません。", "hint": "「〜にいない」be動詞のうちけし（they）"},{"sentence": "My father ( ) cook on Sundays.", "blank": "doesn't", "options": ["doesn't", "isn't", "don't", "aren't"], "ja": "わたしのちちはにちようびにりょうりをしません。", "hint": "一般動詞のうちけし（he/she）"},{"sentence": "We ( ) go to school on Saturday.", "blank": "don't", "options": ["don't", "doesn't", "aren't", "isn't"], "ja": "わたしたちはどようびにがっこうへいきません。", "hint": "一般動詞のうちけし（we）"},{"sentence": "I ( ) like coffee very much.", "blank": "don't", "options": ["don't", "doesn't", "am not", "isn't"], "ja": "わたしはコーヒーがあまりすきではありません。", "hint": "一般動詞のうちけし（I）"},{"sentence": "This ( ) my notebook. It's Ken's.", "blank": "isn't", "options": ["isn't", "doesn't", "don't", "aren't"], "ja": "これはわたしのノートではありません。ケンのです。", "hint": "「〜ではない」be動詞のうちけし（this）"},{"sentence": "She ( ) have any brothers.", "blank": "doesn't", "options": ["doesn't", "isn't", "don't", "aren't"], "ja": "かのじょにはきょうだいがいません。", "hint": "have のうちけし（she）"},{"sentence": "They ( ) students. They are teachers.", "blank": "aren't", "options": ["aren't", "don't", "isn't", "doesn't"], "ja": "かれらはがくせいではありません。せんせいです。", "hint": "「〜ではない」be動詞のうちけし（they）"},{"sentence": "( ) Yuri and Aki junior high school students?", "blank": "Are", "options": ["Are", "Is", "Do", "Have"], "ja": "ユリとアキはちゅうがくせいですか。", "hint": "be動詞のぎもんぶん（they）"},{"sentence": "( ) your father a doctor?", "blank": "Is", "options": ["Is", "Are", "Does", "Do"], "ja": "あなたのおとうさんはいしゃですか。", "hint": "be動詞のぎもんぶん（he）"},{"sentence": "( ) you like baseball?", "blank": "Do", "options": ["Do", "Does", "Are", "Is"], "ja": "あなたはやきゅうがすきですか。", "hint": "一般動詞のぎもんぶん（you）"},{"sentence": "( ) Susan practice the piano every day?", "blank": "Does", "options": ["Does", "Do", "Is", "Are"], "ja": "スーザンはまいにちピアノのれんしゅうをしますか。", "hint": "一般動詞のぎもんぶん（she）"},{"sentence": "( ) you swim well?", "blank": "Can", "options": ["Can", "Do", "Are", "Is"], "ja": "あなたはじょうずにおよげますか。", "hint": "「〜できますか」のぎもんぶん"},{"sentence": "( ) they playing soccer now?", "blank": "Are", "options": ["Are", "Do", "Is", "Does"], "ja": "かれらはいまサッカーをしていますか。", "hint": "しんこうけいのぎもんぶん（they）"},{"sentence": "( ) your sister at home?", "blank": "Is", "options": ["Is", "Are", "Does", "Do"], "ja": "あなたのおねえさんはいえにいますか。", "hint": "be動詞のぎもんぶん（she）"},{"sentence": "( ) Tom and Bob have a dog?", "blank": "Do", "options": ["Do", "Does", "Are", "Is"], "ja": "トムとボブはいぬをかっていますか。", "hint": "一般動詞のぎもんぶん（they）"},{"sentence": "Does Fred ( ) at a French restaurant?", "blank": "work", "options": ["work", "works", "working", "worked"], "ja": "フレッドはフランスりょうりのレストランではたらいていますか。", "hint": "Does のあとの動詞は原形"},{"sentence": "I don't ( ) a basketball.", "blank": "have", "options": ["have", "has", "having", "to have"], "ja": "わたしはバスケットボールをもっていません。", "hint": "don't のあとの動詞は原形"},{"sentence": "Does your mother ( ) English?", "blank": "speak", "options": ["speak", "speaks", "speaking", "spoke"], "ja": "あなたのおかあさんはえいごをはなしますか。", "hint": "Does のあとの動詞は原形"},{"sentence": "She doesn't ( ) TV after dinner.", "blank": "watch", "options": ["watch", "watches", "watching", "watched"], "ja": "かのじょはゆうしょくのあとテレビをみません。", "hint": "doesn't のあとの動詞は原形"},{"sentence": "Do you ( ) up at six every morning?", "blank": "get", "options": ["get", "gets", "getting", "got"], "ja": "あなたはまいあさ6じにおきますか。", "hint": "Do のあとの動詞は原形"},{"sentence": "He doesn't ( ) to school by bus.", "blank": "go", "options": ["go", "goes", "going", "went"], "ja": "かれはバスでがっこうへいきません。", "hint": "doesn't のあとの動詞は原形"},{"sentence": "Every morning, Tomoko ( ) her teeth after breakfast.", "blank": "brushes", "options": ["brushes", "brush", "brushing", "brushed"], "ja": "まいあさトモコはあさごはんのあとにはをみがきます。", "hint": "he/she のときは s がつく（brush→brushes）"},{"sentence": "Richard ( ) 20 dollars. He wants a new T-shirt.", "blank": "has", "options": ["has", "have", "having", "to have"], "ja": "リチャードは20ドルもっています。あたらしいTシャツがほしいのです。", "hint": "he のときの have は has"},{"sentence": "My sister and I love hamburgers. We ( ) them every week.", "blank": "eat", "options": ["eat", "eats", "eating", "to eat"], "ja": "あねとわたしはハンバーガーがだいすきです。まいしゅうたべます。", "hint": "we のときは s をつけない"},{"sentence": "Mr. Miller ( ) English at a high school.", "blank": "teaches", "options": ["teaches", "teach", "teaching", "taught"], "ja": "ミラーせんせいはこうこうでえいごをおしえています。", "hint": "he のときは es がつく（teach→teaches）"},{"sentence": "Yui ( ) a sandwich at the cafeteria every morning.", "blank": "buys", "options": ["buys", "buy", "buying", "bought"], "ja": "ユイはまいあさしょくどうでサンドイッチをかいます。", "hint": "she のときは s がつく"},{"sentence": "George ( ) up at 6:30 a.m. every morning.", "blank": "wakes", "options": ["wakes", "wake", "waking", "woke"], "ja": "ジョージはまいあさ6じ30ぷんにおきます。", "hint": "he のときは s がつく"},{"sentence": "Kaori ( ) English with her friends every day.", "blank": "speaks", "options": ["speaks", "speak", "speaking", "spoke"], "ja": "カオリはまいにちともだちとえいごをはなします。", "hint": "she のときは s がつく"},{"sentence": "Mike loves sports. He ( ) baseball games every Sunday.", "blank": "watches", "options": ["watches", "watch", "watching", "watched"], "ja": "マイクはスポーツがだいすきです。まいしゅうにちようびにやきゅうのしあいをみます。", "hint": "he のときは es がつく（watch→watches）"}];
 const PHRASE_QUESTIONS=[{"phrase":"go ( )","ja":"つりにいく","keyword":"fishing","keyword_ja":"つり","options":["fishing","camping","cycling","swimming"],"full":"go fishing","category":"日常活動"},{"phrase":"go ( )","ja":"サイクリングにいく","keyword":"cycling","keyword_ja":"サイクリング","options":["cycling","fishing","camping","jogging"],"full":"go cycling","category":"日常活動"},{"phrase":"go ( )","ja":"キャンプにいく","keyword":"camping","keyword_ja":"キャンプ","options":["camping","fishing","cycling","hiking"],"full":"go camping","category":"日常活動"},{"phrase":"go ( )","ja":"かいものにいく","keyword":"shopping","keyword_ja":"かいもの","options":["shopping","fishing","camping","cycling"],"full":"go shopping","category":"日常活動"},{"phrase":"go ( )","ja":"かんこうにいく","keyword":"sightseeing","keyword_ja":"かんこう","options":["sightseeing","shopping","camping","fishing"],"full":"go sightseeing","category":"日常活動"},{"phrase":"take ( )","ja":"シャワーをあびる","keyword":"a shower","keyword_ja":"シャワー","options":["a shower","a bath","a picture","a walk"],"full":"take a shower","category":"日常活動"},{"phrase":"take ( )","ja":"おふろにはいる","keyword":"a bath","keyword_ja":"おふろ","options":["a bath","a shower","a picture","a walk"],"full":"take a bath","category":"日常活動"},{"phrase":"take ( )","ja":"しゃしんをとる","keyword":"pictures","keyword_ja":"しゃしん","options":["pictures","a shower","a bath","a walk"],"full":"take pictures","category":"日常活動"},{"phrase":"make ( )","ja":"おちゃをいれる","keyword":"tea","keyword_ja":"おちゃ","options":["tea","bread","lunch","dinner"],"full":"make tea","category":"日常活動"},{"phrase":"make ( )","ja":"パンをやく","keyword":"bread","keyword_ja":"パン","options":["bread","tea","lunch","dinner"],"full":"bake bread","category":"日常活動"},{"phrase":"do ( )","ja":"しゅくだいをする","keyword":"my homework","keyword_ja":"しゅくだい","options":["my homework","the dishes","volunteer work","my best"],"full":"do my homework","category":"日常活動"},{"phrase":"do ( )","ja":"さらあらいをする","keyword":"the dishes","keyword_ja":"さらあらい","options":["the dishes","my homework","volunteer work","math"],"full":"do the dishes","category":"日常活動"},{"phrase":"do ( )","ja":"ボランティアをする","keyword":"volunteer work","keyword_ja":"ボランティア","options":["volunteer work","my homework","the dishes","magic tricks"],"full":"do volunteer work","category":"日常活動"},{"phrase":"play ( )","ja":"バドミントンをする","keyword":"badminton","keyword_ja":"バドミントン","options":["badminton","tennis","soccer","baseball"],"full":"play badminton","category":"スポーツ"},{"phrase":"play ( )","ja":"テレビゲームをする","keyword":"video games","keyword_ja":"テレビゲーム","options":["video games","badminton","tennis","cards"],"full":"play video games","category":"スポーツ"},{"phrase":"play ( )","ja":"トランプをする","keyword":"cards","keyword_ja":"トランプ","options":["cards","video games","badminton","tennis"],"full":"play cards","category":"スポーツ"},{"phrase":"play ( )","ja":"ギターをひく","keyword":"the guitar","keyword_ja":"ギター","options":["the guitar","the piano","the violin","the flute"],"full":"play the guitar","category":"楽器"},{"phrase":"play ( )","ja":"ピアノをひく","keyword":"the piano","keyword_ja":"ピアノ","options":["the piano","the guitar","the violin","the flute"],"full":"play the piano","category":"楽器"},{"phrase":"climb ( )","ja":"やまにのぼる","keyword":"a mountain","keyword_ja":"やま","options":["a mountain","a tree","a wall","a ladder"],"full":"climb a mountain","category":"アウトドア"},{"phrase":"go on ( )","ja":"ピクニックにいく","keyword":"a picnic","keyword_ja":"ピクニック","options":["a picnic","a trip","a walk","a tour"],"full":"go on a picnic","category":"アウトドア"},{"phrase":"go on ( )","ja":"たびにでかける","keyword":"a trip","keyword_ja":"たび","options":["a trip","a picnic","a walk","a tour"],"full":"go on a trip","category":"アウトドア"},{"phrase":"visit ( )","ja":"ともだちをたずねる","keyword":"a friend","keyword_ja":"ともだち","options":["a friend","a farm","a museum","a shrine"],"full":"visit a friend","category":"日常活動"},{"phrase":"visit ( )","ja":"のうじょうをたずねる","keyword":"a farm","keyword_ja":"のうじょう","options":["a farm","a friend","a museum","a shrine"],"full":"visit a farm","category":"アウトドア"},{"phrase":"eat ( )","ja":"おやつをたべる","keyword":"a snack","keyword_ja":"おやつ","options":["a snack","lunch","dinner","breakfast"],"full":"eat a snack","category":"食事"},{"phrase":"drink ( )","ja":"コーヒーをのむ","keyword":"cocoa","keyword_ja":"ココア","options":["cocoa","coffee","tea","juice"],"full":"drink cocoa","category":"食事"},{"phrase":"set ( )","ja":"テーブルのようびをする","keyword":"the table","keyword_ja":"テーブル","options":["the table","the dishes","the chairs","the cups"],"full":"set the table","category":"日常活動"},{"phrase":"clear ( )","ja":"しょくじのかたをつける","keyword":"the table","keyword_ja":"テーブル","options":["the table","the dishes","the chairs","the cups"],"full":"clear the table","category":"日常活動"},{"phrase":"put away ( )","ja":"ふくをかたづける","keyword":"my clothes","keyword_ja":"ふく","options":["my clothes","my shoes","my books","my bags"],"full":"put away my clothes","category":"日常活動"},{"phrase":"water ( )","ja":"しょくぶつにみずをやる","keyword":"the plants","keyword_ja":"しょくぶつ","options":["the plants","the flowers","the garden","the trees"],"full":"water the plants","category":"日常活動"},{"phrase":"fold ( )","ja":"せんたくものをたたむ","keyword":"the laundry","keyword_ja":"せんたくもの","options":["the laundry","the dishes","the table","the towels"],"full":"fold the laundry","category":"日常活動"},{"phrase":"take out ( )","ja":"ごみをだす","keyword":"the garbage","keyword_ja":"ごみ","options":["the garbage","the laundry","the dishes","the plants"],"full":"take out the garbage","category":"日常活動"},{"phrase":"wipe ( )","ja":"テーブルをふく","keyword":"the table","keyword_ja":"テーブル","options":["the table","the floor","the window","the door"],"full":"wipe the table","category":"日常活動"},{"phrase":"help ( )","ja":"おかあさんをてつだう","keyword":"my mother","keyword_ja":"おかあさん","options":["my mother","my father","my sister","my friend"],"full":"help my mother","category":"日常活動"},{"phrase":"send ( )","ja":"カードをおくる","keyword":"a card","keyword_ja":"カード","options":["a card","a letter","an email","a gift"],"full":"send a card","category":"日常活動"},{"phrase":"give ( )","ja":"プレゼントをあげる","keyword":"a present","keyword_ja":"プレゼント","options":["a present","a card","a letter","a gift"],"full":"give a present","category":"日常活動"},{"phrase":"wear ( )","ja":"きものをきる","keyword":"a kimono","keyword_ja":"きもの","options":["a kimono","a uniform","a hat","a coat"],"full":"wear a kimono","category":"日常活動"},{"phrase":"wash ( )","ja":"てをあらう","keyword":"my hands","keyword_ja":"て","options":["my hands","my face","my hair","my feet"],"full":"wash my hands","category":"日常活動"},{"phrase":"stay ( )","ja":"そふぼのいえにとまる","keyword":"with my grandparents","keyword_ja":"そふぼ","options":["with my grandparents","at home","with my friends","at school"],"full":"stay with my grandparents","category":"日常活動"},{"phrase":"get ( )","ja":"いえにかえる","keyword":"home","keyword_ja":"いえ","options":["home","up","out","well"],"full":"get home","category":"日常活動"},{"phrase":"get ( )","ja":"よくなる","keyword":"well","keyword_ja":"よく","options":["well","home","up","out"],"full":"get well","category":"体・健康"},{"phrase":"have ( )","ja":"かぜをひいている","keyword":"a cold","keyword_ja":"かぜ","options":["a cold","a fever","a headache","a stomachache"],"full":"have a cold","category":"体・健康"},{"phrase":"have ( )","ja":"ずつうがある","keyword":"a headache","keyword_ja":"ずつう","options":["a headache","a cold","a stomachache","a toothache"],"full":"have a headache","category":"体・健康"},{"phrase":"practice ( )","ja":"じゅうどうのれんしゅうをする","keyword":"judo","keyword_ja":"じゅうどう","options":["judo","soccer","tennis","swimming"],"full":"practice judo","category":"スポーツ"},{"phrase":"draw ( )","ja":"まんがをかく","keyword":"a cartoon","keyword_ja":"まんが","options":["a cartoon","a picture","a map","a poster"],"full":"draw a cartoon","category":"趣味"},{"phrase":"knit ( )","ja":"マフラーをあむ","keyword":"a scarf","keyword_ja":"マフラー","options":["a scarf","a hat","a sweater","a bag"],"full":"knit a scarf","category":"趣味"},{"phrase":"ride ( )","ja":"いちりんしゃにのる","keyword":"a unicycle","keyword_ja":"いちりんしゃ","options":["a unicycle","a bicycle","a skateboard","a scooter"],"full":"ride a unicycle","category":"趣味"},{"phrase":"go to ( )","ja":"としょかんへいく","keyword":"the library","keyword_ja":"としょかん","options":["the library","the park","the store","the gym"],"full":"go to the library","category":"場所"},{"phrase":"go ( )","ja":"たびにでる","keyword":"on a trip","keyword_ja":"たび","options":["on a trip","to school","shopping","camping"],"full":"go on a trip","category":"アウトドア"},{"phrase":"get on ( )","ja":"でんしゃにのる","keyword":"a train","keyword_ja":"でんしゃ","options":["a train","a bus","a taxi","a plane"],"full":"get on a train","category":"乗り物"},{"phrase":"get off ( )","ja":"でんしゃをおりる","keyword":"the train","keyword_ja":"でんしゃ","options":["the train","the bus","the taxi","the plane"],"full":"get off the train","category":"乗り物"},{"phrase":"carry ( )","ja":"さらをはこぶ","keyword":"the dishes","keyword_ja":"さら","options":["the dishes","the bags","the books","the boxes"],"full":"carry the dishes","category":"日常活動"},{"phrase":"fold ( )","ja":"せんたくものをたたむ","keyword":"the laundry","keyword_ja":"せんたくもの","options":["the laundry","the clothes","the towels","the sheets"],"full":"fold the laundry","category":"日常活動"},{"phrase":"take care of ( )","ja":"いもうとのめんどうをみる","keyword":"my sister","keyword_ja":"いもうと","options":["my sister","my brother","my dog","my friend"],"full":"take care of my sister","category":"日常活動"},{"phrase":"take out ( )","ja":"ごみをだす","keyword":"the garbage","keyword_ja":"ごみ","options":["the garbage","the laundry","the dishes","the bags"],"full":"take out the garbage","category":"日常活動"},{"phrase":"stay ( )","ja":"いえにいる","keyword":"home","keyword_ja":"いえ","options":["home","up late","with friends","at school"],"full":"stay home","category":"日常活動"},{"phrase":"keep ( )","ja":"にっきをつける","keyword":"a diary","keyword_ja":"にっき","options":["a diary","a notebook","a record","a list"],"full":"keep a diary","category":"日常活動"},{"phrase":"skip ( )","ja":"あさごはんをぬかす","keyword":"breakfast","keyword_ja":"あさごはん","options":["breakfast","lunch","dinner","school"],"full":"skip breakfast","category":"日常活動"},{"phrase":"stay up ( )","ja":"おそくまでおきている","keyword":"late","keyword_ja":"おそく","options":["late","early","long","all night"],"full":"stay up late","category":"日常活動"},{"phrase":"warm ( )","ja":"くうきをあたためる","keyword":"the air","keyword_ja":"くうき","options":["the air","the room","the water","the food"],"full":"warm the air","category":"日常活動"},{"phrase":"wash ( )","ja":"せんたくをする","keyword":"clothes","keyword_ja":"せんたく","options":["clothes","dishes","hands","face"],"full":"wash clothes","category":"日常活動"},{"phrase":"have ( )","ja":"サッカーのれんしゅうがある","keyword":"soccer practice","keyword_ja":"サッカーのれんしゅう","options":["soccer practice","baseball practice","tennis practice","swimming practice"],"full":"have soccer practice","category":"スポーツ"},{"phrase":"make ( )","ja":"てさいひんをつくる","keyword":"handicrafts","keyword_ja":"てさいひん","options":["handicrafts","cookies","lunch","toys"],"full":"make handicrafts","category":"趣味"},{"phrase":"take ( )","ja":"テニスのレッスンをうける","keyword":"tennis lessons","keyword_ja":"テニスのレッスン","options":["tennis lessons","piano lessons","swimming lessons","art lessons"],"full":"take tennis lessons","category":"スポーツ"},{"phrase":"do ( )","ja":"てじなをする","keyword":"magic tricks","keyword_ja":"てじな","options":["magic tricks","homework","the dishes","volunteer work"],"full":"do magic tricks","category":"趣味"},{"phrase":"speak ( )","ja":"えいごをはなす","keyword":"English","keyword_ja":"えいご","options":["English","French","Japanese","Chinese"],"full":"speak English","category":"学校"},{"phrase":"open ( )","ja":"ドアをあける","keyword":"the door","keyword_ja":"ドア","options":["the door","the window","the book","the bag"],"full":"open the door","category":"日常活動"},{"phrase":"close ( )","ja":"ドアをしめる","keyword":"the door","keyword_ja":"ドア","options":["the door","the window","the book","the bag"],"full":"close the door","category":"日常活動"},{"phrase":"put on ( )","ja":"くつをはく","keyword":"my shoes","keyword_ja":"くつ","options":["my shoes","my coat","my hat","my gloves"],"full":"put on my shoes","category":"日常活動"},{"phrase":"take off ( )","ja":"くつをぬぐ","keyword":"my shoes","keyword_ja":"くつ","options":["my shoes","my coat","my hat","my gloves"],"full":"take off my shoes","category":"日常活動"},{"phrase":"borrow ( )","ja":"ほんをかりる","keyword":"a book","keyword_ja":"ほん","options":["a book","a pen","a bag","an umbrella"],"full":"borrow a book","category":"学校"},{"phrase":"lend ( )","ja":"ほんをかす","keyword":"a book","keyword_ja":"ほん","options":["a book","a pen","a bag","an umbrella"],"full":"lend a book","category":"学校"},{"phrase":"lose ( )","ja":"けいたいをなくす","keyword":"my cell phone","keyword_ja":"けいたい","options":["my cell phone","my wallet","my keys","my bag"],"full":"lose my cell phone","category":"日常活動"},{"phrase":"find ( )","ja":"けいたいをみつける","keyword":"my cell phone","keyword_ja":"けいたい","options":["my cell phone","my wallet","my keys","my bag"],"full":"find my cell phone","category":"日常活動"},{"phrase":"have ( )","ja":"ゆうごはんをたべる","keyword":"dinner","keyword_ja":"ゆうごはん","options":["dinner","lunch","breakfast","a snack"],"full":"have dinner","category":"食事"},{"phrase":"have ( )","ja":"ずつうがある（既存と別）","keyword":"a stomachache","keyword_ja":"おなかいた","options":["a stomachache","a headache","a cold","a toothache"],"full":"have a stomachache","category":"体・健康"},{"phrase":"feel ( )","ja":"しあわせをかんじる","keyword":"happy","keyword_ja":"しあわせ","options":["happy","sick","sad","tired"],"full":"feel happy","category":"気持ち"},{"phrase":"feel ( )","ja":"きもちがわるい","keyword":"sick","keyword_ja":"きもちわるい","options":["sick","happy","tired","sad"],"full":"feel sick","category":"体・健康"},{"phrase":"enjoy ( )","ja":"バーベキューをたのしむ","keyword":"a barbecue","keyword_ja":"バーベキュー","options":["a barbecue","a picnic","a party","a trip"],"full":"enjoy a barbecue","category":"アウトドア"},{"phrase":"fly ( )","ja":"たこをあげる","keyword":"a kite","keyword_ja":"たこ","options":["a kite","a balloon","a plane","a bird"],"full":"fly a kite","category":"アウトドア"},{"phrase":"go for ( )","ja":"ドライブにいく","keyword":"a drive","keyword_ja":"ドライブ","options":["a drive","a walk","a swim","a run"],"full":"go for a drive","category":"アウトドア"},{"phrase":"go ( )","ja":"かんこうにいく","keyword":"sightseeing","keyword_ja":"かんこう","options":["sightseeing","shopping","swimming","jogging"],"full":"go sightseeing","category":"アウトドア"},{"phrase":"invite ( )","ja":"ともだちをさそう","keyword":"a friend","keyword_ja":"ともだち","options":["a friend","my sister","my brother","a classmate"],"full":"invite a friend","category":"日常活動"},{"phrase":"meet ( )","ja":"ともだちにあう","keyword":"a friend","keyword_ja":"ともだち","options":["a friend","a teacher","my family","a neighbor"],"full":"meet a friend","category":"日常活動"},{"phrase":"get ( )","ja":"かみをきる","keyword":"a haircut","keyword_ja":"かみ","options":["a haircut","a cold","a present","a job"],"full":"get a haircut","category":"日常活動"},{"phrase":"go out for ( )","ja":"ゆうごはんをたべにいく","keyword":"dinner","keyword_ja":"ゆうごはん","options":["dinner","lunch","a walk","shopping"],"full":"go out for dinner","category":"食事"},{"phrase":"see ( )","ja":"えいがをみる","keyword":"a movie","keyword_ja":"えいが","options":["a movie","a show","a game","a concert"],"full":"see a movie","category":"趣味"},{"phrase":"take ( )","ja":"ひこうきにのる","keyword":"a plane","keyword_ja":"ひこうき","options":["a plane","a train","a bus","a taxi"],"full":"take a plane","category":"乗り物"},{"phrase":"get on ( )","ja":"でんしゃにのる","keyword":"a train","keyword_ja":"でんしゃ","options":["a train","a bus","a plane","a taxi"],"full":"get on a train","category":"乗り物"},{"phrase":"get off ( )","ja":"でんしゃをおりる","keyword":"the train","keyword_ja":"でんしゃ","options":["the train","the bus","the plane","the taxi"],"full":"get off the train","category":"乗り物"},{"phrase":"help ( )","ja":"びょうきのひとをたすける","keyword":"sick people","keyword_ja":"びょうきのひと","options":["sick people","my friend","my teacher","others"],"full":"help sick people","category":"日常活動"},{"phrase":"study ( )","ja":"さんすうをべんきょうする","keyword":"math","keyword_ja":"さんすう","options":["math","English","science","history"],"full":"study math","category":"学校"},{"phrase":"talk on ( )","ja":"でんわではなす","keyword":"the phone","keyword_ja":"でんわ","options":["the phone","the radio","the TV","the computer"],"full":"talk on the phone","category":"日常活動"},{"phrase":"use ( )","ja":"インターネットをつかう","keyword":"the internet","keyword_ja":"インターネット","options":["the internet","a computer","a phone","a tablet"],"full":"use the internet","category":"デジタル"},{"phrase":"do ( )","ja":"ボランティアをする（既存と重複のため別表記）","keyword":"volunteer work","keyword_ja":"ボランティア","options":["volunteer work","my homework","the dishes","magic tricks"],"full":"do volunteer work","category":"日常活動"},{"phrase":"see ( )","ja":"いしゃにかかる","keyword":"a doctor","keyword_ja":"いしゃ","options":["a doctor","a dentist","a teacher","a nurse"],"full":"see a doctor","category":"体・健康"},{"phrase":"sleep ( )","ja":"よくねる","keyword":"well","keyword_ja":"よく","options":["well","long","early","late"],"full":"sleep well","category":"体・健康"},{"phrase":"take ( )","ja":"くすりをのむ","keyword":"medicine","keyword_ja":"くすり","options":["medicine","a shower","a bath","a rest"],"full":"take medicine","category":"体・健康"},{"phrase":"get ( )","ja":"よくなる（回復する）","keyword":"well","keyword_ja":"よく","options":["well","home","up","out"],"full":"get well","category":"体・健康"},{"phrase":"have ( )","ja":"かぜをひいている","keyword":"a cold","keyword_ja":"かぜ","options":["a cold","a fever","a headache","a cough"],"full":"have a cold","category":"体・健康"},{"phrase":"become ( )","ja":"ゆうめいになる","keyword":"famous","keyword_ja":"ゆうめい","options":["famous","a doctor","a teacher","a singer"],"full":"become famous","category":"将来"},{"phrase":"thank ( )","ja":"せんせいにかんしゃする","keyword":"my teacher","keyword_ja":"せんせい","options":["my teacher","my mother","my friend","my doctor"],"full":"thank my teacher","category":"学校"},{"phrase":"learn ( )","ja":"フランス語をまなぶ","keyword":"French","keyword_ja":"フランス語","options":["French","English","Chinese","Spanish"],"full":"learn French","category":"学校"},{"phrase":"live ( )","ja":"がいこくにすむ","keyword":"abroad","keyword_ja":"がいこく","options":["abroad","nearby","alone","together"],"full":"live abroad","category":"将来"},{"phrase":"teach ( )","ja":"れきしをおしえる","keyword":"history","keyword_ja":"れきし","options":["history","math","English","science"],"full":"teach history","category":"将来"},{"phrase":"work at ( )","ja":"ぎんこうではたらく","keyword":"a bank","keyword_ja":"ぎんこう","options":["a bank","a hospital","a school","a restaurant"],"full":"work at a bank","category":"将来"},{"phrase":"talk about ( )","ja":"ゆめについてはなす","keyword":"my dream","keyword_ja":"ゆめ","options":["my dream","my hobby","my family","my school"],"full":"talk about my dream","category":"将来"},{"phrase":"chew ( )","ja":"えさをかむ","keyword":"food","keyword_ja":"えさ","options":["food","grass","leaves","seeds"],"full":"chew food","category":"動物"},{"phrase":"cry ( )","ja":"なきごえをあげる","keyword":"out","keyword_ja":"さけぶ","options":["out","loud","soft","long"],"full":"cry out","category":"動物"},{"phrase":"make ( )","ja":"おとをだす","keyword":"sounds","keyword_ja":"おと","options":["sounds","noise","music","calls"],"full":"make sounds","category":"動物"},{"phrase":"warn ( )","ja":"ほかのこたちにしらせる","keyword":"others","keyword_ja":"ほかのこ","options":["others","friends","family","enemies"],"full":"warn others","category":"動物"},{"phrase":"find ( )","ja":"パートナーをみつける","keyword":"partners","keyword_ja":"パートナー","options":["partners","food","shelter","water"],"full":"find partners","category":"動物"},{"phrase":"get ( )","ja":"えさをてにいれる","keyword":"food","keyword_ja":"えさ","options":["food","water","shelter","partners"],"full":"get food","category":"動物"},{"phrase":"give ( )","ja":"じょうほうをあたえる","keyword":"information","keyword_ja":"じょうほう","options":["information","food","water","help"],"full":"give information","category":"動物"},{"phrase":"express ( )","ja":"きもちをあらわす","keyword":"emotions","keyword_ja":"きもち","options":["emotions","ideas","opinions","feelings"],"full":"express emotions","category":"気持ち"},{"phrase":"save ( )","ja":"おかねをためる","keyword":"money","keyword_ja":"おかね","options":["money","time","energy","food"],"full":"save money","category":"お金"},{"phrase":"spend ( )","ja":"おかねをつかう","keyword":"money","keyword_ja":"おかね","options":["money","time","energy","food"],"full":"spend money","category":"お金"},{"phrase":"sell ( )","ja":"ふるいほんをうる","keyword":"old books","keyword_ja":"ふるいほん","options":["old books","old clothes","old toys","old games"],"full":"sell old books","category":"お金"},{"phrase":"buy ( )","ja":"えんぴつをかう","keyword":"some pencils","keyword_ja":"えんぴつ","options":["some pencils","some books","some snacks","some flowers"],"full":"buy some pencils","category":"お金"},{"phrase":"ask ( )","ja":"しつもんをする","keyword":"a question","keyword_ja":"しつもん","options":["a question","a favor","for help","permission"],"full":"ask a question","category":"学校"},{"phrase":"answer ( )","ja":"しつもんにこたえる","keyword":"the question","keyword_ja":"しつもん","options":["the question","the phone","the door","the test"],"full":"answer the question","category":"学校"},{"phrase":"do ( )","ja":"ベストをつくす","keyword":"my best","keyword_ja":"ベスト","options":["my best","my homework","the dishes","volunteer work"],"full":"do my best","category":"学校"},{"phrase":"pass ( )","ja":"しけんにごうかくする","keyword":"the exam","keyword_ja":"しけん","options":["the exam","the test","the class","the grade"],"full":"pass the exam","category":"学校"},{"phrase":"study for ( )","ja":"しけんのべんきょうをする","keyword":"an exam","keyword_ja":"しけん","options":["an exam","a test","a quiz","a class"],"full":"study for an exam","category":"学校"},{"phrase":"worry about ( )","ja":"しけんのことをしんぱいする","keyword":"the exam","keyword_ja":"しけん","options":["the exam","the test","the class","the result"],"full":"worry about the exam","category":"学校"},{"phrase":"understand ( )","ja":"えいごをりかいする","keyword":"English","keyword_ja":"えいご","options":["English","French","Japanese","Chinese"],"full":"understand English","category":"学校"},{"phrase":"plant ( )","ja":"はなをうえる","keyword":"flowers","keyword_ja":"はな","options":["flowers","seeds","trees","vegetables"],"full":"plant flowers","category":"植物"},{"phrase":"water ( )","ja":"はなにみずをやる","keyword":"flowers","keyword_ja":"はな","options":["flowers","the plants","the garden","the seeds"],"full":"water flowers","category":"植物"},{"phrase":"spread ( )","ja":"たねをまく","keyword":"seeds","keyword_ja":"たね","options":["seeds","flowers","plants","leaves"],"full":"spread seeds","category":"植物"},{"phrase":"grow ( )","ja":"やさいをそだてる","keyword":"vegetables","keyword_ja":"やさい","options":["vegetables","flowers","trees","fruit"],"full":"grow vegetables","category":"植物"},{"phrase":"go on ( )","ja":"えんそくにいく","keyword":"a field trip","keyword_ja":"えんそく","options":["a field trip","a picnic","a trip","a walk"],"full":"go on a field trip","category":"学校"},{"phrase":"have ( )","ja":"けんこうしんだんをうける","keyword":"a health check","keyword_ja":"けんこうしんだん","options":["a health check","a test","a break","a meeting"],"full":"have a health check","category":"学校"},{"phrase":"spend ( )","ja":"ふゆやすみをすごす","keyword":"winter vacation","keyword_ja":"ふゆやすみ","options":["winter vacation","summer vacation","the holiday","the weekend"],"full":"spend winter vacation","category":"季節"},{"phrase":"clean ( )","ja":"じぶんのへやをそうじする","keyword":"my room","keyword_ja":"へや","options":["my room","the house","the kitchen","the garden"],"full":"clean my room","category":"日常活動"},{"phrase":"stay with ( )","ja":"そふぼのいえにとまる","keyword":"my grandparents","keyword_ja":"そふぼ","options":["my grandparents","my friends","my aunt","my uncle"],"full":"stay with my grandparents","category":"日常活動"},{"phrase":"visit ( )","ja":"のうじょうをみにいく","keyword":"a farm","keyword_ja":"のうじょう","options":["a farm","a zoo","a museum","a shrine"],"full":"visit a farm","category":"アウトドア"},{"phrase":"wear ( )","ja":"きものをきる（別）","keyword":"a kimono","keyword_ja":"きもの","options":["a kimono","a uniform","a costume","a hat"],"full":"wear a kimono","category":"日常活動"},{"phrase":"send ( )","ja":"カードをおくる（別）","keyword":"a card","keyword_ja":"カード","options":["a card","a letter","an email","a gift"],"full":"send a card","category":"日常活動"},{"phrase":"go ( )","ja":"でんしゃでおでかけする","keyword":"on a trip","keyword_ja":"たび","options":["on a trip","shopping","camping","sightseeing"],"full":"go on a trip","category":"アウトドア"},{"phrase":"( ) morning","ja":"けさ","keyword":"this","keyword_ja":"this","options":["this","last","every","one"],"full":"this morning","category":"時間"},{"phrase":"( ) night","ja":"きのうのよる","keyword":"last","keyword_ja":"last","options":["last","this","every","one"],"full":"last night","category":"時間"},{"phrase":"( ) week","ja":"こんしゅう","keyword":"this","keyword_ja":"this","options":["this","last","next","every"],"full":"this week","category":"時間"},{"phrase":"( ) week","ja":"らいしゅう","keyword":"next","keyword_ja":"next","options":["next","this","last","every"],"full":"next week","category":"時間"},{"phrase":"( ) week","ja":"せんしゅう","keyword":"last","keyword_ja":"last","options":["last","this","next","every"],"full":"last week","category":"時間"},{"phrase":"( ) day","ja":"まいにち","keyword":"every","keyword_ja":"every","options":["every","this","last","one"],"full":"every day","category":"時間"},{"phrase":"the day ( ) yesterday","ja":"おととい","keyword":"before","keyword_ja":"まえ","options":["before","after","of","with"],"full":"the day before yesterday","category":"時間"},{"phrase":"the day ( ) tomorrow","ja":"あさって","keyword":"after","keyword_ja":"あと","options":["after","before","of","with"],"full":"the day after tomorrow","category":"時間"},{"phrase":"carry ( )","ja":"ボールをはこぶ","keyword":"the ball","keyword_ja":"ボール","options":["the ball","the bag","the bat","the net"],"full":"carry the ball","category":"スポーツ"},{"phrase":"hold ( )","ja":"ボールをもつ","keyword":"the ball","keyword_ja":"ボール","options":["the ball","the bat","the net","the racket"],"full":"hold the ball","category":"スポーツ"},{"phrase":"make ( )","ja":"バスケットをきめる","keyword":"a basket","keyword_ja":"バスケット","options":["a basket","a goal","a point","a hit"],"full":"make a basket","category":"スポーツ"},{"phrase":"play ( )","ja":"スポーツをする","keyword":"a sport","keyword_ja":"スポーツ","options":["a sport","a game","a match","a race"],"full":"play a sport","category":"スポーツ"},{"phrase":"have ( )","ja":"はいたい","keyword":"a toothache","keyword_ja":"はいた","options":["a toothache","a headache","a stomachache","a backache"],"full":"have a toothache","category":"体・健康"},{"phrase":"have ( )","ja":"はなぢがでている","keyword":"a nosebleed","keyword_ja":"はなぢ","options":["a nosebleed","a headache","a cold","a cough"],"full":"have a nosebleed","category":"体・健康"},{"phrase":"get ( )","ja":"おこる","keyword":"angry","keyword_ja":"おこる","options":["angry","happy","sad","nervous"],"full":"get angry","category":"気持ち"},{"phrase":"feel ( )","ja":"きんちょうする","keyword":"nervous","keyword_ja":"きんちょう","options":["nervous","happy","sad","scared"],"full":"feel nervous","category":"気持ち"},{"phrase":"feel ( )","ja":"かなしい","keyword":"sad","keyword_ja":"かなしい","options":["sad","happy","nervous","scared"],"full":"feel sad","category":"気持ち"},{"phrase":"feel ( )","ja":"こわい","keyword":"scared","keyword_ja":"こわい","options":["scared","happy","sad","nervous"],"full":"feel scared","category":"気持ち"},{"phrase":"( ) in spring","ja":"はるにさく","keyword":"bloom","keyword_ja":"さく","options":["bloom","grow","move","spread"],"full":"bloom in spring","category":"植物"},{"phrase":"( ) to a new house","ja":"あたらしいいえにひっこす","keyword":"move","keyword_ja":"ひっこす","options":["move","go","come","walk"],"full":"move to a new house","category":"日常活動"},{"phrase":"( ) a house","ja":"いえをたてる","keyword":"build","keyword_ja":"たてる","options":["build","make","draw","fix"],"full":"build a house","category":"日常活動"},{"phrase":"go to ( )","ja":"ねる","keyword":"bed","keyword_ja":"ね","options":["bed","school","work","sleep"],"full":"go to bed","category":"日常活動"},{"phrase":"clean ( )","ja":"カーペットをそうじする","keyword":"a carpet","keyword_ja":"カーペット","options":["a carpet","a room","a window","a floor"],"full":"clean a carpet","category":"日常活動"},{"phrase":"cool ( )","ja":"つめたいのみもの","keyword":"drinks","keyword_ja":"のみもの","options":["drinks","food","air","water"],"full":"cool drinks","category":"食事"},{"phrase":"( ) every day","ja":"まいにちうんどうする","keyword":"exercise","keyword_ja":"うんどう","options":["exercise","study","practice","work"],"full":"exercise every day","category":"体・健康"},{"phrase":"( ) with others","ja":"ほかのどうぶつとコミュニケーションをとる","keyword":"communicate","keyword_ja":"つたえる","options":["communicate","talk","share","connect"],"full":"communicate with others","category":"動物"},{"phrase":"get ( )","ja":"じょうほうをえる","keyword":"information","keyword_ja":"じょうほう","options":["information","food","water","help"],"full":"get information","category":"動物"},{"phrase":"( ) your body","ja":"からだをのばす","keyword":"stretch","keyword_ja":"のばす","options":["stretch","move","bend","twist"],"full":"stretch your body","category":"体・健康"},{"phrase":"fight ( )","ja":"びょうきとたたかう","keyword":"disease","keyword_ja":"びょうき","options":["disease","crime","fire","danger"],"full":"fight disease","category":"将来"},{"phrase":"have ( )","ja":"よいアイデアをもつ","keyword":"a good idea","keyword_ja":"よいアイデア","options":["a good idea","a dream","a plan","a wish"],"full":"have a good idea","category":"学校"},{"phrase":"know ( )","ja":"じじつをしる","keyword":"the fact","keyword_ja":"じじつ","options":["the fact","the answer","the truth","the way"],"full":"know the fact","category":"学校"},{"phrase":"need ( )","ja":"たすけをひつようとする","keyword":"help","keyword_ja":"たすけ","options":["help","water","food","rest"],"full":"need help","category":"日常活動"},{"phrase":"think of ( )","ja":"しょうらいのことをかんがえる","keyword":"the future","keyword_ja":"しょうらい","options":["the future","the past","the present","the world"],"full":"think of the future","category":"将来"},{"phrase":"get ( )","ja":"あたらしいじてんしゃをてにいれる","keyword":"a new bicycle","keyword_ja":"じてんしゃ","options":["a new bicycle","a new phone","a new book","a new bag"],"full":"get a new bicycle","category":"お金"},{"phrase":"edit ( )","ja":"しゃしんをへんしゅうする","keyword":"a picture","keyword_ja":"しゃしん","options":["a picture","a video","a document","a message"],"full":"edit a picture","category":"デジタル"},{"phrase":"raise ( )","ja":"はたをあげる","keyword":"a flag","keyword_ja":"はた","options":["a flag","a hand","a sign","a banner"],"full":"raise a flag","category":"学校"},
 {"phrase":"listen to ( )","ja":"おんがくをきく","keyword":"music","keyword_ja":"おんがく","options":["music","TV","a story","a song"],"full":"listen to music","category":"趣味"},
 {"phrase":"watch ( )","ja":"テレビをみる","keyword":"TV","keyword_ja":"テレビ","options":["TV","a movie","a video","a game"],"full":"watch TV","category":"趣味"},
@@ -1489,9 +1587,10 @@ const PHRASE_QUESTIONS=[{"phrase":"go ( )","ja":"つりにいく","keyword":"fis
 {"phrase":"throw ( )","ja":"ボールをなげる","keyword":"a ball","keyword_ja":"ボール","options":["a ball","a kite","a flag","a stone"],"full":"throw a ball","category":"動物"},
 {"phrase":"wag ( )","ja":"しっぽをふる","keyword":"a tail","keyword_ja":"しっぽ","options":["a tail","its ears","its head","a flag"],"full":"wag a tail","category":"動物"}];
 const VERBS=[{"base": "play", "ja": "あそぶ", "type": "regular", "past": "played", "pp": "played", "ing": "playing", "past_ja": "あそんだ", "pp_ja": "あそばれた", "ing_ja": "あそんでいる"}, {"base": "walk", "ja": "あるく", "type": "regular", "past": "walked", "pp": "walked", "ing": "walking", "past_ja": "あるいた", "pp_ja": "あるかれた", "ing_ja": "あるいている"}, {"base": "watch", "ja": "みる", "type": "regular", "past": "watched", "pp": "watched", "ing": "watching", "past_ja": "みた", "pp_ja": "みられた", "ing_ja": "みている"}, {"base": "want", "ja": "ほしい", "type": "regular", "past": "wanted", "pp": "wanted", "ing": "wanting", "past_ja": "ほしかった", "pp_ja": "ほしがられた", "ing_ja": "ほしがっている"}, {"base": "need", "ja": "ひつようとする", "type": "regular", "past": "needed", "pp": "needed", "ing": "needing", "past_ja": "ひつようとした", "pp_ja": "ひつようとされた", "ing_ja": "ひつようとしている"}, {"base": "help", "ja": "たすける", "type": "regular", "past": "helped", "pp": "helped", "ing": "helping", "past_ja": "たすけた", "pp_ja": "たすけられた", "ing_ja": "たすけている"}, {"base": "wash", "ja": "あらう", "type": "regular", "past": "washed", "pp": "washed", "ing": "washing", "past_ja": "あらった", "pp_ja": "あらわれた", "ing_ja": "あらっている"}, {"base": "cook", "ja": "りょうりする", "type": "regular", "past": "cooked", "pp": "cooked", "ing": "cooking", "past_ja": "りょうりした", "pp_ja": "りょうりされた", "ing_ja": "りょうりしている"}, {"base": "clean", "ja": "そうじする", "type": "regular", "past": "cleaned", "pp": "cleaned", "ing": "cleaning", "past_ja": "そうじした", "pp_ja": "そうじされた", "ing_ja": "そうじしている"}, {"base": "listen", "ja": "きく", "type": "regular", "past": "listened", "pp": "listened", "ing": "listening", "past_ja": "きいた", "pp_ja": "きかれた", "ing_ja": "きいている"}, {"base": "talk", "ja": "はなす", "type": "regular", "past": "talked", "pp": "talked", "ing": "talking", "past_ja": "はなした", "pp_ja": "はなされた", "ing_ja": "はなしている"}, {"base": "call", "ja": "でんわする・よぶ", "type": "regular", "past": "called", "pp": "called", "ing": "calling", "past_ja": "でんわした", "pp_ja": "でんわされた", "ing_ja": "でんわしている"}, {"base": "visit", "ja": "たずねる", "type": "regular", "past": "visited", "pp": "visited", "ing": "visiting", "past_ja": "たずねた", "pp_ja": "たずねられた", "ing_ja": "たずねている"}, {"base": "study", "ja": "べんきょうする", "type": "regular", "past": "studied", "pp": "studied", "ing": "studying", "past_ja": "べんきょうした", "pp_ja": "べんきょうされた", "ing_ja": "べんきょうしている"}, {"base": "stay", "ja": "とどまる", "type": "regular", "past": "stayed", "pp": "stayed", "ing": "staying", "past_ja": "とどまった", "pp_ja": "とどまられた", "ing_ja": "とどまっている"}, {"base": "arrive", "ja": "とうちゃくする", "type": "regular", "past": "arrived", "pp": "arrived", "ing": "arriving", "past_ja": "とうちゃくした", "pp_ja": "とうちゃくされた", "ing_ja": "とうちゃくしている"}, {"base": "dance", "ja": "おどる", "type": "regular", "past": "danced", "pp": "danced", "ing": "dancing", "past_ja": "おどった", "pp_ja": "おどられた", "ing_ja": "おどっている"}, {"base": "jump", "ja": "とぶ", "type": "regular", "past": "jumped", "pp": "jumped", "ing": "jumping", "past_ja": "とんだ", "pp_ja": "とばれた", "ing_ja": "とんでいる"}, {"base": "climb", "ja": "のぼる", "type": "regular", "past": "climbed", "pp": "climbed", "ing": "climbing", "past_ja": "のぼった", "pp_ja": "のぼられた", "ing_ja": "のぼっている"}, {"base": "paint", "ja": "えをかく・ぬる", "type": "regular", "past": "painted", "pp": "painted", "ing": "painting", "past_ja": "えをかいた", "pp_ja": "えがかかれた", "ing_ja": "えをかいている"}, {"base": "brush", "ja": "みがく・ブラシをかける", "type": "regular", "past": "brushed", "pp": "brushed", "ing": "brushing", "past_ja": "みがいた", "pp_ja": "みがかれた", "ing_ja": "みがいている"}, {"base": "kick", "ja": "ける", "type": "regular", "past": "kicked", "pp": "kicked", "ing": "kicking", "past_ja": "けった", "pp_ja": "けられた", "ing_ja": "けっている"}, {"base": "pull", "ja": "ひく", "type": "regular", "past": "pulled", "pp": "pulled", "ing": "pulling", "past_ja": "ひいた", "pp_ja": "ひかれた", "ing_ja": "ひいている"}, {"base": "push", "ja": "おす", "type": "regular", "past": "pushed", "pp": "pushed", "ing": "pushing", "past_ja": "おした", "pp_ja": "おされた", "ing_ja": "おしている"}, {"base": "open", "ja": "あける", "type": "regular", "past": "opened", "pp": "opened", "ing": "opening", "past_ja": "あけた", "pp_ja": "あけられた", "ing_ja": "あけている"}, {"base": "close", "ja": "しめる", "type": "regular", "past": "closed", "pp": "closed", "ing": "closing", "past_ja": "しめた", "pp_ja": "しめられた", "ing_ja": "しめている"}, {"base": "ask", "ja": "たずねる・きく", "type": "regular", "past": "asked", "pp": "asked", "ing": "asking", "past_ja": "たずねた", "pp_ja": "たずねられた", "ing_ja": "たずねている"}, {"base": "answer", "ja": "こたえる", "type": "regular", "past": "answered", "pp": "answered", "ing": "answering", "past_ja": "こたえた", "pp_ja": "こたえられた", "ing_ja": "こたえている"}, {"base": "learn", "ja": "まなぶ", "type": "regular", "past": "learned", "pp": "learned", "ing": "learning", "past_ja": "まなんだ", "pp_ja": "まなばれた", "ing_ja": "まなんでいる"}, {"base": "work", "ja": "はたらく", "type": "regular", "past": "worked", "pp": "worked", "ing": "working", "past_ja": "はたらいた", "pp_ja": "はたらかれた", "ing_ja": "はたらいている"}, {"base": "live", "ja": "すむ", "type": "regular", "past": "lived", "pp": "lived", "ing": "living", "past_ja": "すんだ", "pp_ja": "すまれた", "ing_ja": "すんでいる"}, {"base": "love", "ja": "あいする", "type": "regular", "past": "loved", "pp": "loved", "ing": "loving", "past_ja": "あいした", "pp_ja": "あいされた", "ing_ja": "あいしている"}, {"base": "like", "ja": "すき", "type": "regular", "past": "liked", "pp": "liked", "ing": "liking", "past_ja": "すきだった", "pp_ja": "このまれた", "ing_ja": "すきになっている"}, {"base": "enjoy", "ja": "たのしむ", "type": "regular", "past": "enjoyed", "pp": "enjoyed", "ing": "enjoying", "past_ja": "たのしんだ", "pp_ja": "たのしまれた", "ing_ja": "たのしんでいる"}, {"base": "practice", "ja": "れんしゅうする", "type": "regular", "past": "practiced", "pp": "practiced", "ing": "practicing", "past_ja": "れんしゅうした", "pp_ja": "れんしゅうされた", "ing_ja": "れんしゅうしている"}, {"base": "finish", "ja": "おわる", "type": "regular", "past": "finished", "pp": "finished", "ing": "finishing", "past_ja": "おわった", "pp_ja": "おわられた", "ing_ja": "おわっている"}, {"base": "start", "ja": "はじめる", "type": "regular", "past": "started", "pp": "started", "ing": "starting", "past_ja": "はじめた", "pp_ja": "はじめられた", "ing_ja": "はじめている"}, {"base": "stop", "ja": "とめる・とまる", "type": "regular", "past": "stopped", "pp": "stopped", "ing": "stopping", "past_ja": "とめた", "pp_ja": "とめられた", "ing_ja": "とめている"}, {"base": "plan", "ja": "けいかくする", "type": "regular", "past": "planned", "pp": "planned", "ing": "planning", "past_ja": "けいかくした", "pp_ja": "けいかくされた", "ing_ja": "けいかくしている"}, {"base": "carry", "ja": "はこぶ", "type": "regular", "past": "carried", "pp": "carried", "ing": "carrying", "past_ja": "はこんだ", "pp_ja": "はこばれた", "ing_ja": "はこんでいる"}, {"base": "cry", "ja": "なく", "type": "regular", "past": "cried", "pp": "cried", "ing": "crying", "past_ja": "ないた", "pp_ja": "なかれた", "ing_ja": "ないている"}, {"base": "try", "ja": "こころみる", "type": "regular", "past": "tried", "pp": "tried", "ing": "trying", "past_ja": "こころみた", "pp_ja": "こころみられた", "ing_ja": "こころみている"}, {"base": "worry", "ja": "しんぱいする", "type": "regular", "past": "worried", "pp": "worried", "ing": "worrying", "past_ja": "しんぱいした", "pp_ja": "しんぱいされた", "ing_ja": "しんぱいしている"}, {"base": "smile", "ja": "ほほえむ", "type": "regular", "past": "smiled", "pp": "smiled", "ing": "smiling", "past_ja": "ほほえんだ", "pp_ja": "ほほえまれた", "ing_ja": "ほほえんでいる"}, {"base": "laugh", "ja": "わらう", "type": "regular", "past": "laughed", "pp": "laughed", "ing": "laughing", "past_ja": "わらった", "pp_ja": "わらわれた", "ing_ja": "わらっている"}, {"base": "go", "ja": "いく", "type": "irregular", "past": "went", "pp": "gone", "ing": "going", "past_ja": "いった", "pp_ja": "いかれた", "ing_ja": "いっている"}, {"base": "come", "ja": "くる", "type": "irregular", "past": "came", "pp": "come", "ing": "coming", "past_ja": "きた", "pp_ja": "こられた", "ing_ja": "きている"}, {"base": "eat", "ja": "たべる", "type": "irregular", "past": "ate", "pp": "eaten", "ing": "eating", "past_ja": "たべた", "pp_ja": "たべられた", "ing_ja": "たべている"}, {"base": "drink", "ja": "のむ", "type": "irregular", "past": "drank", "pp": "drunk", "ing": "drinking", "past_ja": "のんだ", "pp_ja": "のまれた", "ing_ja": "のんでいる"}, {"base": "see", "ja": "みる", "type": "irregular", "past": "saw", "pp": "seen", "ing": "seeing", "past_ja": "みた", "pp_ja": "みられた", "ing_ja": "みている"}, {"base": "do", "ja": "する", "type": "irregular", "past": "did", "pp": "done", "ing": "doing", "past_ja": "した", "pp_ja": "された", "ing_ja": "している"}, {"base": "make", "ja": "つくる", "type": "irregular", "past": "made", "pp": "made", "ing": "making", "past_ja": "つくった", "pp_ja": "つくられた", "ing_ja": "つくっている"}, {"base": "take", "ja": "とる", "type": "irregular", "past": "took", "pp": "taken", "ing": "taking", "past_ja": "とった", "pp_ja": "とられた", "ing_ja": "とっている"}, {"base": "give", "ja": "あげる", "type": "irregular", "past": "gave", "pp": "given", "ing": "giving", "past_ja": "あげた", "pp_ja": "あげられた", "ing_ja": "あげている"}, {"base": "get", "ja": "える・てにいれる", "type": "irregular", "past": "got", "pp": "gotten", "ing": "getting", "past_ja": "てにいれた", "pp_ja": "てにいれられた", "ing_ja": "てにいれている"}, {"base": "have", "ja": "もつ", "type": "irregular", "past": "had", "pp": "had", "ing": "having", "past_ja": "もった", "pp_ja": "もたれた", "ing_ja": "もっている"}, {"base": "know", "ja": "しっている", "type": "irregular", "past": "knew", "pp": "known", "ing": "knowing", "past_ja": "しっていた", "pp_ja": "しられた", "ing_ja": "しっている"}, {"base": "think", "ja": "おもう", "type": "irregular", "past": "thought", "pp": "thought", "ing": "thinking", "past_ja": "おもった", "pp_ja": "おもわれた", "ing_ja": "おもっている"}, {"base": "buy", "ja": "かう", "type": "irregular", "past": "bought", "pp": "bought", "ing": "buying", "past_ja": "かった", "pp_ja": "かわれた", "ing_ja": "かっている"}, {"base": "bring", "ja": "もってくる", "type": "irregular", "past": "brought", "pp": "brought", "ing": "bringing", "past_ja": "もってきた", "pp_ja": "もってこられた", "ing_ja": "もってきている"}, {"base": "teach", "ja": "おしえる", "type": "irregular", "past": "taught", "pp": "taught", "ing": "teaching", "past_ja": "おしえた", "pp_ja": "おしえられた", "ing_ja": "おしえている"}, {"base": "catch", "ja": "つかまえる", "type": "irregular", "past": "caught", "pp": "caught", "ing": "catching", "past_ja": "つかまえた", "pp_ja": "つかまえられた", "ing_ja": "つかまえている"}, {"base": "find", "ja": "みつける", "type": "irregular", "past": "found", "pp": "found", "ing": "finding", "past_ja": "みつけた", "pp_ja": "みつけられた", "ing_ja": "みつけている"}, {"base": "feel", "ja": "かんじる", "type": "irregular", "past": "felt", "pp": "felt", "ing": "feeling", "past_ja": "かんじた", "pp_ja": "かんじられた", "ing_ja": "かんじている"}, {"base": "keep", "ja": "たもつ", "type": "irregular", "past": "kept", "pp": "kept", "ing": "keeping", "past_ja": "たもった", "pp_ja": "たもたれた", "ing_ja": "たもっている"}, {"base": "sleep", "ja": "ねる", "type": "irregular", "past": "slept", "pp": "slept", "ing": "sleeping", "past_ja": "ねた", "pp_ja": "ねられた", "ing_ja": "ねている"}, {"base": "leave", "ja": "でかける・のこす", "type": "irregular", "past": "left", "pp": "left", "ing": "leaving", "past_ja": "でかけた", "pp_ja": "でかけられた", "ing_ja": "でかけている"}, {"base": "meet", "ja": "あう", "type": "irregular", "past": "met", "pp": "met", "ing": "meeting", "past_ja": "あった", "pp_ja": "あわれた", "ing_ja": "あっている"}, {"base": "read", "ja": "よむ", "type": "irregular", "past": "read", "pp": "read", "ing": "reading", "past_ja": "よんだ", "pp_ja": "よまれた", "ing_ja": "よんでいる"}, {"base": "say", "ja": "いう", "type": "irregular", "past": "said", "pp": "said", "ing": "saying", "past_ja": "いった", "pp_ja": "いわれた", "ing_ja": "いっている"}, {"base": "sit", "ja": "すわる", "type": "irregular", "past": "sat", "pp": "sat", "ing": "sitting", "past_ja": "すわった", "pp_ja": "すわられた", "ing_ja": "すわっている"}, {"base": "stand", "ja": "たつ", "type": "irregular", "past": "stood", "pp": "stood", "ing": "standing", "past_ja": "たった", "pp_ja": "たたれた", "ing_ja": "たっている"}, {"base": "run", "ja": "はしる", "type": "irregular", "past": "ran", "pp": "run", "ing": "running", "past_ja": "はしった", "pp_ja": "はしられた", "ing_ja": "はしっている"}, {"base": "swim", "ja": "およぐ", "type": "irregular", "past": "swam", "pp": "swum", "ing": "swimming", "past_ja": "およいだ", "pp_ja": "およがれた", "ing_ja": "およいでいる"}, {"base": "sing", "ja": "うたう", "type": "irregular", "past": "sang", "pp": "sung", "ing": "singing", "past_ja": "うたった", "pp_ja": "うたわれた", "ing_ja": "うたっている"}, {"base": "drive", "ja": "うんてんする", "type": "irregular", "past": "drove", "pp": "driven", "ing": "driving", "past_ja": "うんてんした", "pp_ja": "うんてんされた", "ing_ja": "うんてんしている"}, {"base": "ride", "ja": "のる", "type": "irregular", "past": "rode", "pp": "ridden", "ing": "riding", "past_ja": "のった", "pp_ja": "のられた", "ing_ja": "のっている"}, {"base": "write", "ja": "かく", "type": "irregular", "past": "wrote", "pp": "written", "ing": "writing", "past_ja": "かいた", "pp_ja": "かかれた", "ing_ja": "かいている"}, {"base": "speak", "ja": "はなす", "type": "irregular", "past": "spoke", "pp": "spoken", "ing": "speaking", "past_ja": "はなした", "pp_ja": "はなされた", "ing_ja": "はなしている"}, {"base": "break", "ja": "こわす", "type": "irregular", "past": "broke", "pp": "broken", "ing": "breaking", "past_ja": "こわした", "pp_ja": "こわされた", "ing_ja": "こわしている"}, {"base": "choose", "ja": "えらぶ", "type": "irregular", "past": "chose", "pp": "chosen", "ing": "choosing", "past_ja": "えらんだ", "pp_ja": "えらばれた", "ing_ja": "えらんでいる"}, {"base": "wear", "ja": "きる", "type": "irregular", "past": "wore", "pp": "worn", "ing": "wearing", "past_ja": "きた", "pp_ja": "きられた", "ing_ja": "きている"}, {"base": "fly", "ja": "とぶ", "type": "irregular", "past": "flew", "pp": "flown", "ing": "flying", "past_ja": "とんだ", "pp_ja": "とばれた", "ing_ja": "とんでいる"}, {"base": "grow", "ja": "そだつ・そだてる", "type": "irregular", "past": "grew", "pp": "grown", "ing": "growing", "past_ja": "そだった", "pp_ja": "そだてられた", "ing_ja": "そだっている"}, {"base": "throw", "ja": "なげる", "type": "irregular", "past": "threw", "pp": "thrown", "ing": "throwing", "past_ja": "なげた", "pp_ja": "なげられた", "ing_ja": "なげている"}, {"base": "draw", "ja": "えをかく", "type": "irregular", "past": "drew", "pp": "drawn", "ing": "drawing", "past_ja": "えをかいた", "pp_ja": "えがかかれた", "ing_ja": "えをかいている"}, {"base": "fall", "ja": "おちる", "type": "irregular", "past": "fell", "pp": "fallen", "ing": "falling", "past_ja": "おちた", "pp_ja": "おちられた", "ing_ja": "おちている"}, {"base": "tell", "ja": "つたえる", "type": "irregular", "past": "told", "pp": "told", "ing": "telling", "past_ja": "つたえた", "pp_ja": "つたえられた", "ing_ja": "つたえている"}, {"base": "sell", "ja": "うる", "type": "irregular", "past": "sold", "pp": "sold", "ing": "selling", "past_ja": "うった", "pp_ja": "うられた", "ing_ja": "うっている"}, {"base": "send", "ja": "おくる", "type": "irregular", "past": "sent", "pp": "sent", "ing": "sending", "past_ja": "おくった", "pp_ja": "おくられた", "ing_ja": "おくっている"}, {"base": "spend", "ja": "つかう・すごす", "type": "irregular", "past": "spent", "pp": "spent", "ing": "spending", "past_ja": "つかった", "pp_ja": "つかわれた", "ing_ja": "つかっている"}, {"base": "build", "ja": "たてる", "type": "irregular", "past": "built", "pp": "built", "ing": "building", "past_ja": "たてた", "pp_ja": "たてられた", "ing_ja": "たてている"}, {"base": "hold", "ja": "もつ", "type": "irregular", "past": "held", "pp": "held", "ing": "holding", "past_ja": "もった", "pp_ja": "もたれた", "ing_ja": "もっている"}, {"base": "win", "ja": "かつ", "type": "irregular", "past": "won", "pp": "won", "ing": "winning", "past_ja": "かった", "pp_ja": "かたれた", "ing_ja": "かっている"}, {"base": "begin", "ja": "はじまる", "type": "irregular", "past": "began", "pp": "begun", "ing": "beginning", "past_ja": "はじまった", "pp_ja": "はじめられた", "ing_ja": "はじまっている"}, {"base": "become", "ja": "なる", "type": "irregular", "past": "became", "pp": "become", "ing": "becoming", "past_ja": "なった", "pp_ja": "なられた", "ing_ja": "なっている"}, {"base": "forget", "ja": "わすれる", "type": "irregular", "past": "forgot", "pp": "forgotten", "ing": "forgetting", "past_ja": "わすれた", "pp_ja": "わすれられた", "ing_ja": "わすれている"}, {"base": "hit", "ja": "うつ・あたる", "type": "irregular", "past": "hit", "pp": "hit", "ing": "hitting", "past_ja": "うった", "pp_ja": "うたれた", "ing_ja": "うっている"}, {"base": "cut", "ja": "きる", "type": "irregular", "past": "cut", "pp": "cut", "ing": "cutting", "past_ja": "きった", "pp_ja": "きられた", "ing_ja": "きっている"}, {"base": "put", "ja": "おく", "type": "irregular", "past": "put", "pp": "put", "ing": "putting", "past_ja": "おいた", "pp_ja": "おかれた", "ing_ja": "おいている"}, {"base": "let", "ja": "させる", "type": "irregular", "past": "let", "pp": "let", "ing": "letting", "past_ja": "させた", "pp_ja": "させられた", "ing_ja": "させている"}, {"base": "lose", "ja": "なくす・まける", "type": "irregular", "past": "lost", "pp": "lost", "ing": "losing", "past_ja": "なくした", "pp_ja": "なくされた", "ing_ja": "なくしている"}, {"base": "pay", "ja": "はらう", "type": "irregular", "past": "paid", "pp": "paid", "ing": "paying", "past_ja": "はらった", "pp_ja": "はらわれた", "ing_ja": "はらっている"}, {"base": "hear", "ja": "きこえる", "type": "irregular", "past": "heard", "pp": "heard", "ing": "hearing", "past_ja": "きこえた", "pp_ja": "きこえられた", "ing_ja": "きこえている"}, {"base": "understand", "ja": "りかいする", "type": "irregular", "past": "understood", "pp": "understood", "ing": "understanding", "past_ja": "りかいした", "pp_ja": "りかいされた", "ing_ja": "りかいしている"}, {"base": "wake", "ja": "めがさめる", "type": "irregular", "past": "woke", "pp": "woken", "ing": "waking", "past_ja": "めがさめた", "pp_ja": "めがさめられた", "ing_ja": "めがさめている"}, {"base": "shut", "ja": "しめる", "type": "irregular", "past": "shut", "pp": "shut", "ing": "shutting", "past_ja": "しめた", "pp_ja": "しめられた", "ing_ja": "しめている"}, {"base": "rise", "ja": "のぼる", "type": "irregular", "past": "rose", "pp": "risen", "ing": "rising", "past_ja": "のぼった", "pp_ja": "のぼられた", "ing_ja": "のぼっている"}, {"base": "show", "ja": "みせる", "type": "irregular", "past": "showed", "pp": "shown", "ing": "showing", "past_ja": "みせた", "pp_ja": "みせられた", "ing_ja": "みせている"}, {"base": "ring", "ja": "なる", "type": "irregular", "past": "rang", "pp": "rung", "ing": "ringing", "past_ja": "なった", "pp_ja": "なられた", "ing_ja": "なっている"}, {"base": "fight", "ja": "たたかう", "type": "irregular", "past": "fought", "pp": "fought", "ing": "fighting", "past_ja": "たたかった", "pp_ja": "たたかわれた", "ing_ja": "たたかっている"}, {"base": "lead", "ja": "みちびく", "type": "irregular", "past": "led", "pp": "led", "ing": "leading", "past_ja": "みちびいた", "pp_ja": "みちびかれた", "ing_ja": "みちびいている"}];
-const SORT_QUESTIONS = [{"ja":"わたしはまいにちがっこうへいきます。","words":["I","go","to","school","every","day."],"answer":"I go to school every day."},{"ja":"かれはサッカーがすきです。","words":["He","likes","soccer","very","much."],"answer":"He likes soccer very much."},{"ja":"わたしのおかあさんは料理が上手です。","words":["My","mother","is","a","good","cook."],"answer":"My mother is a good cook."},{"ja":"きょうはとてもあついです。","words":["It","is","very","hot","today."],"answer":"It is very hot today."},{"ja":"わたしはねこを2ひきかっています。","words":["I","have","two","cats."],"answer":"I have two cats."},{"ja":"かのじょはえいごをじょうずにはなします。","words":["She","speaks","English","well."],"answer":"She speaks English well."},{"ja":"わたしたちはこうえんでサッカーをします。","words":["We","play","soccer","in","the","park."],"answer":"We play soccer in the park."},{"ja":"このほんはとてもおもしろいです。","words":["This","book","is","very","interesting."],"answer":"This book is very interesting."},{"ja":"かれらはまいあさはやくおきます。","words":["They","get","up","early","every","morning."],"answer":"They get up early every morning."},{"ja":"わたしのいぬはとてもかわいいです。","words":["My","dog","is","very","cute."],"answer":"My dog is very cute."},{"ja":"わたしはピアノをひくことがすきです。","words":["I","like","playing","the","piano."],"answer":"I like playing the piano."},{"ja":"きょうはくもっています。","words":["It","is","cloudy","today."],"answer":"It is cloudy today."},{"ja":"わたしのちちはいしゃです。","words":["My","father","is","a","doctor."],"answer":"My father is a doctor."},{"ja":"かのじょはまいにちほんをよみます。","words":["She","reads","a","book","every","day."],"answer":"She reads a book every day."},{"ja":"わたしたちはバスでがっこうへいきます。","words":["We","go","to","school","by","bus."],"answer":"We go to school by bus."},{"ja":"かれはとても速くはしります。","words":["He","runs","very","fast."],"answer":"He runs very fast."},{"ja":"わたしのへやはとてもちいさいです。","words":["My","room","is","very","small."],"answer":"My room is very small."},{"ja":"きょうはにちようびです。","words":["Today","is","Sunday."],"answer":"Today is Sunday."},{"ja":"わたしはりんごがだいすきです。","words":["I","like","apples","very","much."],"answer":"I like apples very much."},{"ja":"かれのおとうさんはせんせいです。","words":["His","father","is","a","teacher."],"answer":"His father is a teacher."},{"ja":"わたしはまいにちえいごをべんきょうします。","words":["I","study","English","every","day."],"answer":"I study English every day."},{"ja":"かのじょはとてもやさしいひとです。","words":["She","is","a","very","kind","person."],"answer":"She is a very kind person."},{"ja":"わたしたちはうみでおよぎます。","words":["We","swim","in","the","sea."],"answer":"We swim in the sea."},{"ja":"このりょうりはとてもおいしいです。","words":["This","food","is","very","delicious."],"answer":"This food is very delicious."},{"ja":"かれはまいにちテレビをみます。","words":["He","watches","TV","every","day."],"answer":"He watches TV every day."},{"ja":"わたしのともだちはおおさかにすんでいます。","words":["My","friend","lives","in","Osaka."],"answer":"My friend lives in Osaka."},{"ja":"かのじょはあかいドレスをきています。","words":["She","is","wearing","a","red","dress."],"answer":"She is wearing a red dress."},{"ja":"わたしたちはいっしょにべんきょうします。","words":["We","study","together."],"answer":"We study together."},{"ja":"あのやまはとてもたかいです。","words":["That","mountain","is","very","high."],"answer":"That mountain is very high."},{"ja":"かれはサッカーせんしゅになりたいです。","words":["He","wants","to","be","a","soccer","player."],"answer":"He wants to be a soccer player."},{"ja":"わたしのたんじょうびは5がつ5かです。","words":["My","birthday","is","on","May","5th."],"answer":"My birthday is on May 5th."},{"ja":"これはにほんでいちばんたかいやまです。","words":["This","is","the","highest","mountain","in","Japan."],"answer":"This is the highest mountain in Japan."},{"ja":"わたしのあにはわたしよりせがたかいです。","words":["My","brother","is","taller","than","me."],"answer":"My brother is taller than me."},{"ja":"これはぜんぶのなかでいちばんかんたんなもんだいです。","words":["This","is","the","easiest","question","of","all."],"answer":"This is the easiest question of all."},{"ja":"わたしはあたまがいたいです。","words":["I","have","a","headache."],"answer":"I have a headache."},{"ja":"かのじょはおなかがいたいです。","words":["She","has","a","stomachache."],"answer":"She has a stomachache."},{"ja":"わたしはねつがあります。","words":["I","have","a","fever."],"answer":"I have a fever."},{"ja":"かれはひどいせきをしています。","words":["He","has","a","bad","cough."],"answer":"He has a bad cough."},{"ja":"わたしはじゅういになりたいです。","words":["I","want","to","be","a","vet."],"answer":"I want to be a vet."},{"ja":"かのじょはパイロットになりたいです。","words":["She","wants","to","be","a","pilot."],"answer":"She wants to be a pilot."},{"ja":"わたしのゆめはかんごしになることです。","words":["My","dream","is","to","be","a","nurse."],"answer":"My dream is to be a nurse."},{"ja":"かれはのうかではたらいています。","words":["He","works","as","a","farmer."],"answer":"He works as a farmer."},{"ja":"かのじょはカナダしゅっしんです。","words":["She","is","from","Canada."],"answer":"She is from Canada."},{"ja":"かのじょはカナダじんです。","words":["She","is","Canadian."],"answer":"She is Canadian."},{"ja":"かれはフランスごをはなします。","words":["He","speaks","French."],"answer":"He speaks French."},{"ja":"わたしのともだちはオーストラリアじんです。","words":["My","friend","is","Australian."],"answer":"My friend is Australian."},{"ja":"わたしは2じかんまえにしゅくだいをおえました。","words":["I","finished","my","homework","two","hours","ago."],"answer":"I finished my homework two hours ago."},{"ja":"わたしたちはおまつりでたのしいじかんをすごしました。","words":["We","had","a","great","time","at","the","festival."],"answer":"We had a great time at the festival."},{"ja":"かのじょはさくねんアメリカへひこうきでいきました。","words":["She","flew","to","America","last","year."],"answer":"She flew to America last year."},{"ja":"わたしはけさかぎをなくしました。","words":["I","lost","my","keys","this","morning."],"answer":"I lost my keys this morning."}];
+const SORT_QUESTIONS = [{"ja":"わたしはまいにちがっこうへいきます。","words":["I","go","to","school","every","day."],"answer":"I go to school every day."},{"ja":"かれはサッカーがすきです。","words":["He","likes","soccer","very","much."],"answer":"He likes soccer very much."},{"ja":"わたしのおかあさんは料理が上手です。","words":["My","mother","is","a","good","cook."],"answer":"My mother is a good cook."},{"ja":"きょうはとてもあついです。","words":["It","is","very","hot","today."],"answer":"It is very hot today."},{"ja":"わたしはねこを2ひきかっています。","words":["I","have","two","cats."],"answer":"I have two cats."},{"ja":"かのじょはえいごをじょうずにはなします。","words":["She","speaks","English","well."],"answer":"She speaks English well."},{"ja":"わたしたちはこうえんでサッカーをします。","words":["We","play","soccer","in","the","park."],"answer":"We play soccer in the park."},{"ja":"このほんはとてもおもしろいです。","words":["This","book","is","very","interesting."],"answer":"This book is very interesting."},{"ja":"かれらはまいあさはやくおきます。","words":["They","get","up","early","every","morning."],"answer":"They get up early every morning."},{"ja":"わたしのいぬはとてもかわいいです。","words":["My","dog","is","very","cute."],"answer":"My dog is very cute."},{"ja":"わたしはピアノをひくことがすきです。","words":["I","like","playing","the","piano."],"answer":"I like playing the piano."},{"ja":"きょうはくもっています。","words":["It","is","cloudy","today."],"answer":"It is cloudy today."},{"ja":"わたしのちちはいしゃです。","words":["My","father","is","a","doctor."],"answer":"My father is a doctor."},{"ja":"かのじょはまいにちほんをよみます。","words":["She","reads","a","book","every","day."],"answer":"She reads a book every day."},{"ja":"わたしたちはバスでがっこうへいきます。","words":["We","go","to","school","by","bus."],"answer":"We go to school by bus."},{"ja":"かれはとても速くはしります。","words":["He","runs","very","fast."],"answer":"He runs very fast."},{"ja":"わたしのへやはとてもちいさいです。","words":["My","room","is","very","small."],"answer":"My room is very small."},{"ja":"きょうはにちようびです。","words":["Today","is","Sunday."],"answer":"Today is Sunday."},{"ja":"わたしはりんごがだいすきです。","words":["I","like","apples","very","much."],"answer":"I like apples very much."},{"ja":"かれのおとうさんはせんせいです。","words":["His","father","is","a","teacher."],"answer":"His father is a teacher."},{"ja":"わたしはまいにちえいごをべんきょうします。","words":["I","study","English","every","day."],"answer":"I study English every day."},{"ja":"かのじょはとてもやさしいひとです。","words":["She","is","a","very","kind","person."],"answer":"She is a very kind person."},{"ja":"わたしたちはうみでおよぎます。","words":["We","swim","in","the","sea."],"answer":"We swim in the sea."},{"ja":"このりょうりはとてもおいしいです。","words":["This","food","is","very","delicious."],"answer":"This food is very delicious."},{"ja":"かれはまいにちテレビをみます。","words":["He","watches","TV","every","day."],"answer":"He watches TV every day."},{"ja":"わたしのともだちはおおさかにすんでいます。","words":["My","friend","lives","in","Osaka."],"answer":"My friend lives in Osaka."},{"ja":"かのじょはあかいドレスをきています。","words":["She","is","wearing","a","red","dress."],"answer":"She is wearing a red dress."},{"ja":"わたしたちはいっしょにべんきょうします。","words":["We","study","together."],"answer":"We study together."},{"ja":"あのやまはとてもたかいです。","words":["That","mountain","is","very","high."],"answer":"That mountain is very high."},{"ja":"かれはサッカーせんしゅになりたいです。","words":["He","wants","to","be","a","soccer","player."],"answer":"He wants to be a soccer player."},{"ja":"わたしのたんじょうびは5がつ5かです。","words":["My","birthday","is","on","May","5th."],"answer":"My birthday is on May 5th."},{"ja":"これはにほんでいちばんたかいやまです。","words":["This","is","the","highest","mountain","in","Japan."],"answer":"This is the highest mountain in Japan."},{"ja":"わたしのあにはわたしよりせがたかいです。","words":["My","brother","is","taller","than","me."],"answer":"My brother is taller than me."},{"ja":"これはぜんぶのなかでいちばんかんたんなもんだいです。","words":["This","is","the","easiest","question","of","all."],"answer":"This is the easiest question of all."},{"ja":"わたしはあたまがいたいです。","words":["I","have","a","headache."],"answer":"I have a headache."},{"ja":"かのじょはおなかがいたいです。","words":["She","has","a","stomachache."],"answer":"She has a stomachache."},{"ja":"わたしはねつがあります。","words":["I","have","a","fever."],"answer":"I have a fever."},{"ja":"かれはひどいせきをしています。","words":["He","has","a","bad","cough."],"answer":"He has a bad cough."},{"ja":"わたしはじゅういになりたいです。","words":["I","want","to","be","a","vet."],"answer":"I want to be a vet."},{"ja":"かのじょはパイロットになりたいです。","words":["She","wants","to","be","a","pilot."],"answer":"She wants to be a pilot."},{"ja":"わたしのゆめはかんごしになることです。","words":["My","dream","is","to","be","a","nurse."],"answer":"My dream is to be a nurse."},{"ja":"かれはのうかではたらいています。","words":["He","works","as","a","farmer."],"answer":"He works as a farmer."},{"ja":"かのじょはカナダしゅっしんです。","words":["She","is","from","Canada."],"answer":"She is from Canada."},{"ja":"かのじょはカナダじんです。","words":["She","is","Canadian."],"answer":"She is Canadian."},{"ja":"かれはフランスごをはなします。","words":["He","speaks","French."],"answer":"He speaks French."},{"ja":"わたしのともだちはオーストラリアじんです。","words":["My","friend","is","Australian."],"answer":"My friend is Australian."},{"ja":"わたしは2じかんまえにしゅくだいをおえました。","words":["I","finished","my","homework","two","hours","ago."],"answer":"I finished my homework two hours ago."},{"ja":"わたしたちはおまつりでたのしいじかんをすごしました。","words":["We","had","a","great","time","at","the","festival."],"answer":"We had a great time at the festival."},{"ja":"かのじょはさくねんアメリカへひこうきでいきました。","words":["She","flew","to","America","last","year."],"answer":"She flew to America last year."},{"ja":"わたしはけさかぎをなくしました。","words":["I","lost","my","keys","this","morning."],"answer":"I lost my keys this morning."},{"ja": "あなたはイヌがすきですか。", "words": ["Do", "you", "like", "dogs?"], "answer": "Do you like dogs?"},{"ja": "あなたはピアノをひきますか。", "words": ["Do", "you", "play", "the", "piano?"], "answer": "Do you play the piano?"},{"ja": "かれはえいごをはなしますか。", "words": ["Does", "he", "speak", "English?"], "answer": "Does he speak English?"},{"ja": "かのじょはテニスをしますか。", "words": ["Does", "she", "play", "tennis?"], "answer": "Does she play tennis?"},{"ja": "あなたはがくせいですか。", "words": ["Are", "you", "a", "student?"], "answer": "Are you a student?"},{"ja": "かれらは兄弟ですか。", "words": ["Are", "they", "brothers?"], "answer": "Are they brothers?"},{"ja": "これはあなたのかばんですか。", "words": ["Is", "this", "your", "bag?"], "answer": "Is this your bag?"},{"ja": "かのじょはだいどころにいますか。", "words": ["Is", "she", "in", "the", "kitchen?"], "answer": "Is she in the kitchen?"},{"ja": "あなたはおよげますか。", "words": ["Can", "you", "swim?"], "answer": "Can you swim?"},{"ja": "かれはギターをひけますか。", "words": ["Can", "he", "play", "the", "guitar?"], "answer": "Can he play the guitar?"},{"ja": "あなたのなまえはなんですか。", "words": ["What", "is", "your", "name?"], "answer": "What is your name?"},{"ja": "これはなんですか。", "words": ["What", "is", "this?"], "answer": "What is this?"},{"ja": "あなたのおかあさんはどこにいますか。", "words": ["Where", "is", "your", "mother?"], "answer": "Where is your mother?"},{"ja": "あなたのたんじょうびはいつですか。", "words": ["When", "is", "your", "birthday?"], "answer": "When is your birthday?"},{"ja": "あのおとこのひとはだれですか。", "words": ["Who", "is", "that", "man?"], "answer": "Who is that man?"},{"ja": "あなたはねこをなんびきかっていますか。", "words": ["How", "many", "cats", "do", "you", "have?"], "answer": "How many cats do you have?"},{"ja": "あなたはなんさいですか。", "words": ["How", "old", "are", "you?"], "answer": "How old are you?"},{"ja": "あなたはダンスぶにはいっていますか。", "words": ["Are", "you", "in", "the", "dance", "club?"], "answer": "Are you in the dance club?"},{"ja": "あなたはまいにちべんきょうしますか。", "words": ["Do", "you", "study", "every", "day?"], "answer": "Do you study every day?"},{"ja": "かれはあるいてがっこうへいきますか。", "words": ["Does", "he", "walk", "to", "school?"], "answer": "Does he walk to school?"},{"ja": "わたしはコーヒーがすきではありません。", "words": ["I", "don't", "like", "coffee."], "answer": "I don't like coffee."},{"ja": "かれはテレビをみません。", "words": ["He", "doesn't", "watch", "TV."], "answer": "He doesn't watch TV."},{"ja": "かのじょはピアノをひきません。", "words": ["She", "doesn't", "play", "the", "piano."], "answer": "She doesn't play the piano."},{"ja": "わたしはがくせいではありません。", "words": ["I", "am", "not", "a", "student."], "answer": "I am not a student."},{"ja": "かれらはたいいくかんにいません。", "words": ["They", "are", "not", "in", "the", "gym."], "answer": "They are not in the gym."},{"ja": "これはわたしのほんではありません。", "words": ["This", "is", "not", "my", "book."], "answer": "This is not my book."},{"ja": "わたしはおよげません。", "words": ["I", "can't", "swim."], "answer": "I can't swim."},{"ja": "かれはにほんごをはなせません。", "words": ["He", "can't", "speak", "Japanese."], "answer": "He can't speak Japanese."},{"ja": "わたしたちはにちようびにがっこうへいきません。", "words": ["We", "don't", "go", "to", "school", "on", "Sunday."], "answer": "We don't go to school on Sunday."},{"ja": "かのじょはねこをかっていません。", "words": ["She", "doesn't", "have", "a", "cat."], "answer": "She doesn't have a cat."},{"ja": "わたしのおとうさんはりょうりをしません。", "words": ["My", "father", "doesn't", "cook."], "answer": "My father doesn't cook."},{"ja": "そのみせはきょうあいていません。", "words": ["The", "store", "is", "not", "open", "today."], "answer": "The store is not open today."},{"ja": "わたしはおなかがすいていません。", "words": ["I", "am", "not", "hungry."], "answer": "I am not hungry."},{"ja": "かれらはここにすんでいません。", "words": ["They", "don't", "live", "here."], "answer": "They don't live here."},{"ja": "わたしはそのうたをしりません。", "words": ["I", "don't", "know", "that", "song."], "answer": "I don't know that song."},{"ja": "わたしはいまほんをよんでいます。", "words": ["I", "am", "reading", "a", "book", "now."], "answer": "I am reading a book now."},{"ja": "かれはサッカーをしています。", "words": ["He", "is", "playing", "soccer."], "answer": "He is playing soccer."},{"ja": "かのじょはおんがくをきいています。", "words": ["She", "is", "listening", "to", "music."], "answer": "She is listening to music."},{"ja": "こどもたちはこうえんではしっています。", "words": ["The", "children", "are", "running", "in", "the", "park."], "answer": "The children are running in the park."},{"ja": "わたしのははだいどころでりょうりをしています。", "words": ["My", "mother", "is", "cooking", "in", "the", "kitchen."], "answer": "My mother is cooking in the kitchen."},{"ja": "ミラーせんせいはこうこうでえいごをおしえています。", "words": ["Mr.", "Miller", "teaches", "English", "at", "a", "high", "school."], "answer": "Mr. Miller teaches English at a high school."},{"ja": "トモコはまいあさはをみがきます。", "words": ["Tomoko", "brushes", "her", "teeth", "every", "morning."], "answer": "Tomoko brushes her teeth every morning."},{"ja": "わたしのあねはまいばんテレビをみます。", "words": ["My", "sister", "watches", "TV", "every", "evening."], "answer": "My sister watches TV every evening."},{"ja": "ジョージはまいあさ6じ30ぷんにおきます。", "words": ["George", "gets", "up", "at", "six", "thirty", "every", "morning."], "answer": "George gets up at six thirty every morning."},{"ja": "ユイはまいあさサンドイッチをたべます。", "words": ["Yui", "eats", "a", "sandwich", "every", "morning."], "answer": "Yui eats a sandwich every morning."},{"ja": "ちゅうしょくのじかんは12じ30ぷんから1じまでです。", "words": ["Lunchtime", "is", "from", "twelve", "thirty", "to", "one", "o'clock."], "answer": "Lunchtime is from twelve thirty to one o'clock."},{"ja": "わたしたちのがっこうへようこそ。", "words": ["Welcome", "to", "our", "school."], "answer": "Welcome to our school."},{"ja": "ゆうしょくのじかんですよ。", "words": ["It", "is", "time", "for", "dinner."], "answer": "It is time for dinner."},{"ja": "かれはともだちがたくさんいます。", "words": ["He", "has", "a", "lot", "of", "friends."], "answer": "He has a lot of friends."},{"ja": "わたしはきょうピアノのレッスンがあります。", "words": ["I", "have", "a", "piano", "lesson", "today."], "answer": "I have a piano lesson today."}];
 const STORAGE_KEY = 'eiken5_history';
-let autoSpeak=true, currentMode='all', currentCats=[];
+let speakMode='read', currentMode='all', currentCats=[];
+const SPEAK_MODE_KEY='speakMode';
 let questions=[], current=0, answers=[];
 let flashWords=[], flashIndex=0, flashKnow=[], flashUnsure=[], flashFlipped=false, flashDir='en2ja', flashCatFilter=[];
 let showingTranslation=false;
@@ -1502,7 +1601,20 @@ const STORAGE_KEY2='eiken5_history';
 function getCategories(){ const c={}; WORDS.forEach(w=>{ if(!c[w.category])c[w.category]=0; c[w.category]++; }); return c; }
 
 function loadHistory(){ try{ return JSON.parse(localStorage.getItem(profileKey(STORAGE_KEY))||'[]'); }catch(e){ return []; } }
-function saveHistory(h){ try{ localStorage.setItem(profileKey(STORAGE_KEY),JSON.stringify(h)); }catch(e){} }
+const HISTORY_MAX = 500;   // のこす学習セッション数の上限
+function saveHistory(h){
+  let arr = h;
+  // 保存領域がいっぱいのときは、古い記録から2わりずつすてて、入るまでくりかえす
+  while(true){
+    try{
+      localStorage.setItem(profileKey(STORAGE_KEY), JSON.stringify(arr));
+      return true;
+    }catch(e){
+      if(arr.length <= 1) return false;   // 1件でも入らないならあきらめる
+      arr = arr.slice(Math.max(1, Math.floor(arr.length * 0.2)));
+    }
+  }
+}
 
 // ===== 学習ストリーク（連続学習日数） =====
 const STREAK_KEY = 'eiken5_streak';
@@ -1560,8 +1672,44 @@ const BADGE_GROUPS = [
   {id:'fill',     label:'📝 あなうめ'},
   {id:'phrase',   label:'🌐 フレーズ'},
   {id:'verb',     label:'🔤 どうしのかつよう'},
+  {id:'wh',       label:'💬 ぎもんし'},
+  {id:'opposite', label:'↔️ はんたいことば'},
+  {id:'speed',    label:'⚡ スピード'},
 ];
 const BADGES = [
+
+  // ぎもんし（大問2対策）
+  {id:'wh_first',    rarity:'common', group:'wh', emoji:'💬', title:'はじめのしつもん', desc:'ぎもんしクイズを1回クリア',        check:c=>c.whPlays>=1},
+  {id:'wh_plays_10', rarity:'rare',   group:'wh', emoji:'🗣', title:'おしゃべりじょうず', desc:'ぎもんしクイズに10回ちょうせん',  check:c=>c.whPlays>=10,      prog:c=>[c.whPlays,10]},
+  {id:'wh_correct_50',rarity:'rare',  group:'wh', emoji:'❓', title:'しつもんマスター',  desc:'ぎもんしで50問せいかい',          check:c=>c.whCorrect>=50,    prog:c=>[c.whCorrect,50]},
+  {id:'wh_correct_150',rarity:'epic', group:'wh', emoji:'🎙', title:'かいわの達人',      desc:'ぎもんしで150問せいかい',         check:c=>c.whCorrect>=150,   prog:c=>[c.whCorrect,150]},
+  {id:'wh_perfect',  rarity:'rare',   group:'wh', emoji:'✨', title:'ぜんもんせいかい',  desc:'ぎもんしクイズで全問せいかい',    check:c=>c.whPerfect>=1},
+  {id:'wh_perfect_5',rarity:'epic',   group:'wh', emoji:'🌠', title:'かんぺきな受けこたえ', desc:'ぎもんしで5回ぜんもんせいかい', check:c=>c.whPerfect>=5,     prog:c=>[c.whPerfect,5]},
+
+  // はんたいことば
+  {id:'opp_first',   rarity:'common', group:'opposite', emoji:'↔️', title:'はんたいはじめ',  desc:'はんたいことばクイズを1回クリア', check:c=>c.oppPlays>=1},
+  {id:'opp_plays_10',rarity:'rare',   group:'opposite', emoji:'🔁', title:'ペアあつめ',      desc:'はんたいことばに10回ちょうせん',  check:c=>c.oppPlays>=10,    prog:c=>[c.oppPlays,10]},
+  {id:'opp_correct_50',rarity:'rare', group:'opposite', emoji:'⚖️', title:'はんたいはかせ',  desc:'はんたいことばで50問せいかい',    check:c=>c.oppCorrect>=50,  prog:c=>[c.oppCorrect,50]},
+  {id:'opp_correct_150',rarity:'epic',group:'opposite', emoji:'🌗', title:'ことばのりょうめん', desc:'はんたいことばで150問せいかい', check:c=>c.oppCorrect>=150, prog:c=>[c.oppCorrect,150]},
+  {id:'opp_perfect', rarity:'rare',   group:'opposite', emoji:'💫', title:'ぴったりペア',    desc:'はんたいことばで全問せいかい',    check:c=>c.oppPerfect>=1},
+  {id:'opp_perfect_5',rarity:'epic',  group:'opposite', emoji:'🪞', title:'かがみのたつじん', desc:'はんたいことばで5回ぜんもんせいかい', check:c=>c.oppPerfect>=5, prog:c=>[c.oppPerfect,5]},
+
+  // スピード（⭕ 5びょういないの正解）
+  {id:'fast_50',     rarity:'common', group:'speed', emoji:'⚡', title:'はやおし',        desc:'5びょういないの正解を50回',       check:c=>c.fastCorrect>=50,   prog:c=>[c.fastCorrect,50]},
+  {id:'fast_200',    rarity:'rare',   group:'speed', emoji:'🚀', title:'いなずま',        desc:'5びょういないの正解を200回',      check:c=>c.fastCorrect>=200,  prog:c=>[c.fastCorrect,200]},
+  {id:'fast_500',    rarity:'epic',   group:'speed', emoji:'☄️', title:'こうそくのかいとうしゃ', desc:'5びょういないの正解を500回', check:c=>c.fastCorrect>=500,  prog:c=>[c.fastCorrect,500]},
+
+  // ならべかえ（英検チャレンジぶん）
+  {id:'sort_correct_100', rarity:'rare', group:'sort', emoji:'🧩', title:'ならべかえ名人', desc:'ならべかえで100問せいかい',      check:c=>c.sortCorrect>=100,  prog:c=>[c.sortCorrect,100]},
+  {id:'sort_perfect_5',   rarity:'epic', group:'sort', emoji:'🎯', title:'語順マスター',   desc:'ならべかえで5回ぜんもんせいかい', check:c=>c.sortPerfect>=5,    prog:c=>[c.sortPerfect,5]},
+
+  // あなうめ
+  {id:'fill_correct_100', rarity:'rare', group:'fill', emoji:'✒️', title:'あなうめ名人',   desc:'あなうめで100問せいかい',        check:c=>c.fillCorrect>=100,  prog:c=>[c.fillCorrect,100]},
+  {id:'fill_perfect_5',   rarity:'epic', group:'fill', emoji:'📐', title:'文法マスター',   desc:'あなうめで5回ぜんもんせいかい',  check:c=>c.fillPerfect>=5,    prog:c=>[c.fillPerfect,5]},
+
+  // 共通（つみかさね）
+  {id:'plays_200',   rarity:'epic',   group:'common', emoji:'🎖', title:'つづけるちから', desc:'クイズに200回ちょうせん',        check:c=>c.totalPlays>=200,    prog:c=>[c.totalPlays,200]},
+
   // 共通
   {id:'first_quiz',   rarity:'common', group:'common',  emoji:'🌱', title:'はじめの一歩',    desc:'はじめてクイズを1回クリア',          check:c=>c.totalPlays>=1},
   {id:'plays_10',     rarity:'common', group:'common',  emoji:'📘', title:'れんしゅうちゅう', desc:'クイズに10回ちょうせん',            check:c=>c.totalPlays>=10,   prog:c=>[c.totalPlays,10]},
@@ -1656,6 +1804,10 @@ function buildBadgeContext(){
   let sortPlays=0, sortPerfect=0, fillPlays=0, fillPerfect=0;
   let phrasePlays=0, phraseCorrect=0, phrasePerfect=0;
   let verbPlays=0, verbCorrect=0, verbPerfect=0;
+  let whPlays=0, whCorrect=0, whPerfect=0;
+  let oppPlays=0, oppCorrect=0, oppPerfect=0;
+  let eikenPlays=0, eikenPerfect=0;
+  let fastCorrect=0, slowCount=0;
   const PHRASE_MODES = new Set(['phrase_key','phrase_select','phrase_flash']);
   const VERB_MODES = new Set(['verb_quiz','verb_sort','verb_flash']);
   const verbModesSeen = new Set();
@@ -1666,6 +1818,10 @@ function buildBadgeContext(){
     r.details.forEach(d=>{
       if(d.category==='ならべかえ' && d.correct) sortCorrect++;
       if(d.category==='あなうめ' && d.correct) fillCorrect++;
+      if(d.category==='ぎもんし' && d.correct) whCorrect++;
+      if(d.category==='はんたいことば' && d.correct) oppCorrect++;
+      if(d.correct && !d.slow) fastCorrect++;      // ⭕ 5びょういないの正解
+      if(d.slow) slowCount++;                       // ⏳ ゆっくり正解
       if(d.correct && d.category && d.category!=='ならべかえ' && d.category!=='あなうめ') catSet.add(d.category);
     });
     if(r.mode==='spelling'){
@@ -1689,6 +1845,14 @@ function buildBadgeContext(){
     if(PHRASE_MODES.has(r.mode)){
       phrasePlays++; phraseCorrect+=r.score;
       if(r.score===r.total && r.total>0) phrasePerfect++;
+    }
+    if(r.mode==='wh'){
+      whPlays++;
+      if(r.score===r.total && r.total>0) whPerfect++;
+    }
+    if(r.mode==='opposite'){
+      oppPlays++;
+      if(r.score===r.total && r.total>0) oppPerfect++;
     }
     if(VERB_MODES.has(r.mode)){
       verbPlays++; verbCorrect+=r.score; verbModesSeen.add(r.mode);
@@ -1717,6 +1881,9 @@ function buildBadgeContext(){
     sortPlays, sortPerfect, fillPlays, fillPerfect,
     phrasePlays, phraseCorrect, phrasePerfect,
     verbPlays, verbCorrect, verbPerfect, verbModesPlayed: verbModesSeen.size,
+    whPlays, whCorrect, whPerfect,
+    oppPlays, oppCorrect, oppPerfect,
+    fastCorrect, slowCount,
     maxQuizSize, bestConsecutive, modesPlayed
   };
 }
@@ -1971,8 +2138,8 @@ function saveResult(ans, mode, total, timerUsed){
   h.push({ date:new Date().toISOString(), score, total:tot, mode, easy:easyMode,
     timerUsed: !!timerUsed,
     spellHintFreePerfect: spellHintFreePerfect||undefined,
-    details:ans.map(a=>({en:a.en||a.answer,ja:a.ja||a.answer,category:a.category,correct:a.correct})) });
-  if(h.length>100) h.shift();
+    details:ans.map(a=>({en:a.en||a.answer,ja:a.ja||a.answer,category:a.category,correct:a.correct,slow:a.slow||undefined})) });
+  while(h.length>HISTORY_MAX) h.shift();
   saveHistory(h);
   updateStreak();
   checkBadges();
@@ -2002,16 +2169,41 @@ window.addEventListener('load',()=>{
 });
 function speak(text,cb){ if(!synth){if(cb)cb();return;} synth.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85; const v=synth.getVoices(); const vo=v.find(x=>x.lang.startsWith('en')&&x.localService)||v.find(x=>x.lang.startsWith('en')); if(vo)u.voice=vo; u.onstart=()=>setSpeaking(true); u.onend=()=>{setSpeaking(false);if(cb)cb();}; u.onerror=()=>{setSpeaking(false);if(cb)cb();}; synth.speak(u); }
 function setSpeaking(s){ const card=document.getElementById('word-card'); if(!card)return; const wave=document.getElementById('wave'); const icon=document.getElementById('speaker-icon'); const label=document.getElementById('word-label'); if(s){card.classList.add('speaking');wave.classList.remove('hidden');icon.classList.add('hidden');label.textContent='🔊 SPEAKING...';}else{card.classList.remove('speaking');wave.classList.add('hidden');icon.classList.remove('hidden');label.textContent='👆 TAP TO LISTEN';} }
-function toggleAuto(){ autoSpeak=!autoSpeak; const t=document.getElementById('toggle-auto'); autoSpeak?t.classList.add('on'):t.classList.remove('on'); }
+const SPEAK_MODE_DESC={
+  listen:'もんだいと同時に読み上げます。耳でおぼえたいとき。',
+  read:'こたえ合わせのあとに読み上げます。まず文字を読む練習。',
+  off:'自動では読み上げません（タップすれば聞けます）。'
+};
+function loadSpeakMode(){ try{ const v=localStorage.getItem(profileKey(SPEAK_MODE_KEY)); return (v==='listen'||v==='read'||v==='off')?v:'read'; }catch(e){ return 'read'; } }
+function saveSpeakMode(m){ try{ localStorage.setItem(profileKey(SPEAK_MODE_KEY), m); }catch(e){} }
+function setSpeakMode(m){ speakMode=m; saveSpeakMode(m); applySpeakModeUI(); }
+function applySpeakModeUI(){
+  ['listen','read','off'].forEach(m=>{
+    const b=document.getElementById('sm-'+m); if(!b)return;
+    const on=(speakMode===m);
+    b.style.background=on?'#E8F7FF':'#fff';
+    b.style.borderColor=on?'#60C8F5':'#BFD8F0';
+    b.style.color=on?'#1A7AE5':'#5A7A9F';
+  });
+  const d=document.getElementById('sm-desc'); if(d) d.textContent=SPEAK_MODE_DESC[speakMode]||'';
+}
+const PRIORITY_KEY='priorityMode';
+function loadPriority(){ try{ const v=localStorage.getItem(profileKey(PRIORITY_KEY)); return v===null ? true : v==='1'; }catch(e){ return true; } }
+function savePriority(v){ try{ localStorage.setItem(profileKey(PRIORITY_KEY), v?'1':'0'); }catch(e){} }
+function applyPriorityUI(){ const t=document.getElementById('toggle-priority'); if(!t) return; priorityMode?t.classList.add('on'):t.classList.remove('on'); }
+function togglePriority(){ priorityMode=!priorityMode; savePriority(priorityMode); applyPriorityUI(); }
+function initPriority(){ priorityMode=loadPriority(); applyPriorityUI(); }
+
+function initSpeakMode(){ speakMode=loadSpeakMode(); applySpeakModeUI(); }
 
 // 画面切替
-const SCREENS=['screen-title','screen-profile','screen-mode','screen-category','screen-difficulty','screen-review','screen-badges','screen-quiz','screen-result','screen-stats','screen-flash','screen-flash-play','screen-flash-result','screen-sort','screen-sort-result','screen-fill','screen-fill-result','screen-phrase-key','screen-phrase-key-result','screen-phrase-select','screen-phrase-select-result','screen-verb-hub','screen-verb-quiz','screen-verb-quiz-result','screen-verb-sort','screen-verb-sort-result'];
+const SCREENS=['screen-title','screen-profile','screen-mode','screen-category','screen-difficulty','screen-review','screen-badges','screen-quiz','screen-result','screen-stats','screen-flash','screen-flash-play','screen-flash-result','screen-sort','screen-sort-result','screen-wh','screen-wh-result','screen-opp','screen-opp-result','screen-fill','screen-fill-result','screen-phrase-key','screen-phrase-key-result','screen-phrase-select','screen-phrase-select-result','screen-verb-hub','screen-verb-quiz','screen-verb-quiz-result','screen-verb-sort','screen-verb-sort-result'];
 function showScreen(id){ if(synth)synth.cancel(); SCREENS.forEach(s=>{ const el=document.getElementById(s); if(el)el.style.display=s===id?'block':'none'; }); }
-function showTitle(){ pendingHardMode=false; updateMiniStats(); showScreen('screen-title'); }
-function quitToTop(){ if(synth)synth.cancel(); if(confirm('🏠 トップページにもどりますか？\nとちゅうのきろくはきえます。')){ questions=[]; current=0; answers=[]; spellingMode=false; timerActive=false; hardMode=false; clearInterval(timerInterval); sortQuestions=[]; if(retryWrongMode){QUIZ_COUNT=savedQuizCount;retryWrongMode=false;} showTitle(); } }
+function showTitle(){ pendingHardMode=false; updateMiniStats(); initSpeakMode(); initPriority(); showScreen('screen-title'); }
+function quitToTop(){ if(synth)synth.cancel(); if(confirm('🏠 トップページにもどりますか？\nとちゅうのきろくはきえます。')){ questions=[]; current=0; answers=[]; spellingMode=false; timerActive=false; hardMode=false; clearInterval(timerInterval); sortQuestions=[]; whQuestions=[]; oppQuestions=[]; oppCurrent=0; oppAnswers=[]; whCurrent=0; whAnswers=[]; if(retryWrongMode){QUIZ_COUNT=savedQuizCount;retryWrongMode=false;} showTitle(); } }
 
 
-function showMode(){ pendingHardMode=false; showScreen('screen-mode'); }
+function showMode(){ pendingHardMode=false; const sc=document.getElementById('sort-q-count'); if(sc) sc.textContent='ぜんぶで'+SORT_QUESTIONS.length+'もん'; showScreen('screen-mode'); }
 
 // ===== 難易度選択 =====
 let easyMode = true;           // true=イージー(絵あり), false=ノーマル(絵なし)
@@ -2053,13 +2245,76 @@ function applyEmojiVisibility(){
 
 // ===== 単語クイズ =====
 function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
-function getWeakWords(){ const h=loadHistory(); if(!h.length)return []; const wc={}; h.forEach(r=>r.details.forEach(d=>{ if(!d.correct){wc[d.en]=(wc[d.en]||0)+1;} })); return WORDS.filter(w=>wc[w.en]>=1); }
+function getWeakWords(){ const h=loadHistory(); if(!h.length)return []; const wc={}; h.forEach(r=>r.details.forEach(d=>{ if(!d.correct || d.slow){wc[d.en]=(wc[d.en]||0)+1;} })); return WORDS.filter(w=>wc[w.en]>=1); }
 
 function getWeakFillQuestions(){
   const h=loadHistory(); if(!h.length) return [];
   const wc={};
   h.forEach(r=>r.details.forEach(d=>{ if(d.category==='あなうめ' && !d.correct){ wc[d.en]=(wc[d.en]||0)+1; } }));
   return FILL_QUESTIONS.filter(q=> wc[q.sentence.replace('( )', q.blank)]>=1 );
+}
+
+// ===== 単語の習熟度 =====
+// 何日たったら「ふくしゅうどき」とみなすか（あとから調整できる）
+const SRS_DAYS = { learning: 3, mastered: 14 };
+
+// ⬜ みしゅつだい / 🔴 にがて / 🟡 れんしゅうちゅう / 🟢 おぼえた
+function buildWordMastery(){
+  const h = loadHistory();
+  const wordSet = new Map(WORDS.map(w=>[w.en, w]));
+  const now = Date.now();
+  const stat = {};   // en -> {seen, ok, fastOk, slow, wrong, last}
+  h.forEach(r=>{ if(!r.details) return;
+    const t = r.date ? Date.parse(r.date) : NaN;
+    r.details.forEach(d=>{
+      if(!wordSet.has(d.en)) return;          // 単語モード以外の記録は除外
+      const st = stat[d.en] || (stat[d.en] = {seen:0, ok:0, fastOk:0, slow:0, wrong:0, last:0});
+      st.seen++;
+      if(d.correct){ st.ok++; if(d.slow) st.slow++; else st.fastOk++; }
+      else st.wrong++;
+      if(!isNaN(t) && t > st.last) st.last = t;   // 最後に出会った日
+    });
+  });
+  // 時間がたつと わすれる → 復習どきかどうかを判定する
+  const daysSince = st => (!st || !st.last) ? Infinity : (now - st.last) / 86400000;
+  const baseLevel = en => {
+    const st = stat[en];
+    if(!st || st.seen===0) return 'new';                 // ⬜ みしゅつだい
+    if(st.wrong>0 || st.slow>0) return 'weak';           // 🔴 にがて
+    if(st.fastOk>=2) return 'mastered';                  // 🟢 おぼえた
+    return 'learning';                                   // 🟡 れんしゅうちゅう
+  };
+  // 表示用のレベル（4段階のまま）
+  const level = baseLevel;
+  // 出題ゆうせん用：復習どきの語を1段階まえに出す
+  const isDue = en => {
+    const b = baseLevel(en);
+    const d = daysSince(stat[en]);
+    if(b==='learning') return d >= SRS_DAYS.learning;
+    if(b==='mastered') return d >= SRS_DAYS.mastered;
+    return false;
+  };
+  const dueList = WORDS.filter(w=>isDue(w.en));
+  const byCat = {};
+  const byLevel = {new:[], weak:[], learning:[], mastered:[]};
+  WORDS.forEach(w=>{
+    const lv = level(w.en);
+    byLevel[lv].push(w);
+    const c = w.category || 'その他';
+    if(!byCat[c]) byCat[c] = {new:0, weak:0, learning:0, mastered:0, total:0};
+    byCat[c][lv]++; byCat[c].total++;
+  });
+  return { stat, byCat, byLevel, level, baseLevel, isDue, daysSince,
+           due: dueList,
+           total: WORDS.length,
+           seenCount: WORDS.length - byLevel.new.length };
+}
+
+function getWeakWhQuestions(){
+  const h=loadHistory(); if(!h.length) return [];
+  const wc={};
+  h.forEach(r=>r.details.forEach(d=>{ if(d.category==='ぎもんし' && !d.correct){ wc[d.en]=(wc[d.en]||0)+1; } }));
+  return WH_QUESTIONS.filter(q=> wc[q.q]>=1 );
 }
 
 function getWeakSortQuestions(){
@@ -2074,6 +2329,7 @@ function showReview(){
   document.getElementById('review-word-count').textContent = getWeakWords().length;
   document.getElementById('review-fill-count').textContent = getWeakFillQuestions().length;
   document.getElementById('review-sort-count').textContent = getWeakSortQuestions().length;
+  document.getElementById('review-wh-count').textContent = getWeakWhQuestions().length;
 }
 
 let selectedCats=new Set();
@@ -2092,6 +2348,38 @@ function startCategoryQuiz(){
   else { startQuiz('category'); }
 }
 
+// みしゅつだい → にがて → れんしゅうちゅう → おぼえた の順に出題する
+// 各グループ内はシャッフルするので、毎回おなじ順にはならない
+const MASTERY_ORDER = ['new','weak','due','learning','mastered'];
+let priorityMode = true;   // 「まだ出ていない単語をゆうせん」ON/OFF
+
+function pickByPriority(pool, count){
+  if(!priorityMode) {
+    const seen=new Set(); const out=[];
+    for(const w of shuffle(pool)){ if(!seen.has(w.en)){seen.add(w.en); out.push(w);} if(out.length>=count) break; }
+    return out;
+  }
+  const m = buildWordMastery();
+  const buckets = {new:[], weak:[], due:[], learning:[], mastered:[]};
+  const seen = new Set();
+  pool.forEach(w=>{
+    if(seen.has(w.en)) return; seen.add(w.en);
+    const lv = m.baseLevel(w.en);
+    // 「ふくしゅうどき」の語は にがて のつぎに出す
+    if((lv==='learning' || lv==='mastered') && m.isDue(w.en)) buckets.due.push(w);
+    else buckets[lv].push(w);
+  });
+  const out = [];
+  for(const lv of MASTERY_ORDER){
+    if(out.length >= count) break;
+    for(const w of shuffle(buckets[lv])){
+      out.push(w);
+      if(out.length >= count) break;
+    }
+  }
+  return shuffle(out);   // 出題順そのものはランダムに
+}
+
 function startQuiz(mode){
   currentMode=mode||'all'; let pool=[];
   timerActive = !easyMode; // ノーマル(ふつう)むずかしさなら単語選択クイズにタイマーをつける
@@ -2099,8 +2387,12 @@ function startQuiz(mode){
   else if(currentMode==='category') pool=WORDS.filter(w=>currentCats.includes(w.category));
   else if(currentMode==='weak'){ pool=getWeakWords(); if(pool.length<4){alert('まちがえた単語がまだ少ないです！'); showMode(); return;} }
   if(pool.length<QUIZ_COUNT){ pool=[...pool,...shuffle(WORDS)]; }
-  const seen=new Set(); const picked=[];
-  for(const w of shuffle(pool)){ if(!seen.has(w.en)){seen.add(w.en);picked.push(w);} if(picked.length>=QUIZ_COUNT)break; }
+  // にがて復習モードは「まちがえた単語」がすでに選ばれているので優先づけしない
+  const picked = (currentMode==='weak')
+    ? (()=>{ const seen=new Set(); const out=[];
+             for(const w of shuffle(pool)){ if(!seen.has(w.en)){seen.add(w.en); out.push(w);} if(out.length>=QUIZ_COUNT) break; }
+             return out; })()
+    : pickByPriority(pool, QUIZ_COUNT);
   questions=picked.map(q=>({...q,shuffled:shuffle(q.options)})); current=0; answers=[];
   showScreen('screen-quiz'); renderQuestion();
 }
@@ -2130,7 +2422,8 @@ function renderQuestion(){
   const grid=document.getElementById('options'); grid.innerHTML='';
   q.shuffled.forEach(opt=>{ const b=document.createElement('button'); b.className='opt-btn'; b.textContent=opt; b.onclick=()=>handleSelect(opt); grid.appendChild(b); });
   setSpeaking(false);
-  if(autoSpeak) setTimeout(()=>speak(q.en),300);
+  questionStartMs = Date.now();
+  if(speakMode==='listen') setTimeout(()=>speak(q.en),300);
   if(timerActive){ document.getElementById('quiz-timer-badge').classList.remove('hidden'); startQuestionTimer(); }
   else { stopQuestionTimer(); }
 }
@@ -2138,20 +2431,28 @@ function speakCurrent(){ speak(questions[current].en); }
 function handleSelect(opt){
   stopQuestionTimer();
   const q=questions[current]; const ok=opt===q.ja;
-  answers.push({...q,chosen:opt,correct:ok});
+  const ms = questionStartMs ? (Date.now()-questionStartMs) : null;
+  const slow = ok && ms!==null && ms>SLOW_MS;
+  answers.push({...q,chosen:opt,correct:ok,ms,slow});
   document.querySelectorAll('#options .opt-btn').forEach(b=>{ b.disabled=true; if(b.textContent===q.ja)b.classList.add('correct'); else if(b.textContent===opt&&!ok)b.classList.add('wrong'); });
   ok?playCorrect():playWrong(); launchStamps(ok);
   // streak
-  if(ok){ currentStreak++; bestStreak=Math.max(bestStreak,currentStreak); }
-  else { currentStreak=0; }
+  if(ok && !slow){ currentStreak++; bestStreak=Math.max(bestStreak,currentStreak); }
+  else if(!ok){ currentStreak=0; }
   updateStreakBar();
   const fb=document.getElementById('feedback');
   const ok2=['🎉 せいかい！','✨ すごい！','🌟 パーフェクト！','🏆 やったね！','💯 かんぺき！'];
   const ng=['💪 ざんねん…','🤔 むずかしかった？','😢 もうちょっと！'];
   fb.className='feedback '+(ok?'correct':'wrong');
-  fb.innerHTML=ok?ok2[Math.floor(Math.random()*ok2.length)]:`${ng[Math.floor(Math.random()*ng.length)]}<div style="font-size:13px;color:#5A7A9F;margin-top:3px;">こたえは「${q.ja}」だよ</div>`;
+  if(slow){
+    fb.innerHTML=`⏳ せいかい！でも、ちょっとゆっくり<div style="font-size:13px;color:#5A7A9F;margin-top:3px;">${(ms/1000).toFixed(1)}びょう　もう一回だしたら パッとこたえられるかな？</div>`;
+  } else {
+    fb.innerHTML=ok?ok2[Math.floor(Math.random()*ok2.length)]:`${ng[Math.floor(Math.random()*ng.length)]}<div style="font-size:13px;color:#5A7A9F;margin-top:3px;">こたえは「${q.ja}」だよ</div>`;
+  }
   fb.classList.remove('hidden');
   const nb=document.getElementById('next-btn'); nb.textContent=current+1>=QUIZ_COUNT?'🏁 けっかを見る':'つぎへ →'; nb.classList.remove('hidden');
+  // 📖 もじ読みモード：答え合わせのあとに読み上げ
+  if(speakMode==='read') setTimeout(()=>speak(q.en),350);
 }
 function nextQuestion(){ clearInterval(timerInterval); if(synth)synth.cancel(); if(current+1>=QUIZ_COUNT){ saveResult(answers,currentMode,QUIZ_COUNT,timerActive); showResult(); return; } current++; answers=answers.slice(0,current); renderQuestion(); }
 function prevQuestion(){ if(current<=0) return; clearInterval(timerInterval); if(synth)synth.cancel(); current--; answers=answers.slice(0,current); renderQuestion(); }
@@ -2166,7 +2467,19 @@ function showResult(){
   document.getElementById('result-score').innerHTML=`${score}<span style="font-size:22px;color:#8AABCC;">/${QUIZ_COUNT}</span>`;
   document.getElementById('result-pct').textContent=`正解率 ${pct}%`; document.getElementById('result-pct').style.color=rank.color;
   const rows=document.getElementById('answer-rows'); rows.innerHTML='';
-  answers.forEach(a=>{ const row=document.createElement('div'); row.className='answer-row'; row.innerHTML=`<span class="answer-en" onclick="speak('${a.en.replace(/'/g,"\'")}')">🔊 ${a.en}</span><span class="answer-ja">→ ${a.ja}</span><span>${a.correct?'⭕':'❌'}</span>`; rows.appendChild(row); });
+  answers.forEach(a=>{
+    const row=document.createElement('div'); row.className='answer-row';
+    const mark = a.correct ? (a.slow?'⏳':'⭕') : '❌';
+    const t = (a.ms!==null && a.ms!==undefined) ? `<span style="font-size:10px;color:#AABCCC;margin-left:4px;">${(a.ms/1000).toFixed(1)}s</span>` : '';
+    row.innerHTML=`<span class="answer-en" onclick="speak('${a.en.replace(/'/g,"\'")}')">🔊 ${a.en}</span><span class="answer-ja">→ ${a.ja}</span><span>${mark}${t}</span>`;
+    rows.appendChild(row);
+  });
+  // ⏳ ゆっくり正解のまとめ
+  const slowCount=answers.filter(a=>a.slow).length;
+  let sn=document.getElementById('slow-note');
+  if(!sn){ sn=document.createElement('p'); sn.id='slow-note'; sn.style.cssText='font-size:11px;color:#D97706;background:#FFF7E0;border-radius:10px;padding:7px 10px;margin:8px 0 0;text-align:center;font-weight:700;'; rows.parentNode.insertBefore(sn, rows.nextSibling); }
+  sn.style.display = slowCount>0 ? 'block' : 'none';
+  sn.textContent = `⏳ ${slowCount}もんは 正解までに ${SLOW_MS/1000}びょう いじょう かかったよ`;
   // まちがいやり直しボタンの表示
   const wrongCount=answers.filter(a=>!a.correct).length;
   const rwb=document.getElementById('retry-wrong-btn');
@@ -2192,8 +2505,8 @@ function startFlash(){ let pool=flashCatFilter.length>0?WORDS.filter(w=>flashCat
 function markKnow(){ const w=flashWords[flashIndex]; flashKnow.push(w); flashIndex++; renderFlash(); }
 function markUnsure(){ const w=flashWords[flashIndex]; flashUnsure.push(w); flashIndex++; renderFlash(); }
 function retryUnsure(){ if(!flashUnsure.length)return; flashWords=shuffle(flashUnsure); flashIndex=0; flashKnow=[]; flashUnsure=[]; flashFlipped=false; showScreen('screen-flash-play'); renderFlash(); }
-function renderFlash(){ if(flashIndex>=flashWords.length){showFlashResult();return;} const w=flashWords[flashIndex]; flashFlipped=false; document.getElementById('flash-progress').textContent=`${flashIndex+1} / ${flashWords.length}`; document.getElementById('flash-bar').style.width=((flashIndex+1)/flashWords.length*100)+'%'; document.getElementById('flash-sub').textContent='カードをタップして答えを見てね'; document.getElementById('flash-nav').classList.add('hidden'); const card=document.getElementById('flash-card'); card.classList.remove('flipped'); document.getElementById('flash-front').classList.remove('hidden'); document.getElementById('flash-back').classList.add('hidden'); if(flashDir==='en2ja'){ document.getElementById('flash-hint-front').textContent='👆 TAP TO LISTEN'; document.getElementById('flash-main').textContent=w.en; const sb=document.getElementById('flash-spell'); sb.innerHTML=''; w.en.split('').forEach(ch=>{const d=document.createElement('div');d.className='spell-letter';d.textContent=ch===' '?'·':ch;sb.appendChild(d);}); document.getElementById('flash-emoji-back').textContent=w.emoji||'📝'; document.getElementById('flash-ja').textContent=w.ja; if(autoSpeak)setTimeout(()=>speak(w.en),200); }else{ document.getElementById('flash-hint-front').textContent='日本語のいみ'; document.getElementById('flash-main').textContent=w.ja; document.getElementById('flash-emoji-back').textContent=w.emoji||'📝'; document.getElementById('flash-ja').textContent=w.en; document.getElementById('flash-spell').innerHTML=''; } }
-function flipCard(){ if(flashFlipped)return; flashFlipped=true; playFlip(); const card=document.getElementById('flash-card'); card.classList.add('flipped'); document.getElementById('flash-front').classList.add('hidden'); document.getElementById('flash-back').classList.remove('hidden'); document.getElementById('flash-nav').classList.remove('hidden'); document.getElementById('flash-sub').textContent='わかった？'; const w=flashWords[flashIndex]; if(flashDir==='ja2en')setTimeout(()=>speak(w.en),100); }
+function renderFlash(){ if(flashIndex>=flashWords.length){showFlashResult();return;} const w=flashWords[flashIndex]; flashFlipped=false; document.getElementById('flash-progress').textContent=`${flashIndex+1} / ${flashWords.length}`; document.getElementById('flash-bar').style.width=((flashIndex+1)/flashWords.length*100)+'%'; document.getElementById('flash-sub').textContent='カードをタップして答えを見てね'; document.getElementById('flash-nav').classList.add('hidden'); const card=document.getElementById('flash-card'); card.classList.remove('flipped'); document.getElementById('flash-front').classList.remove('hidden'); document.getElementById('flash-back').classList.add('hidden'); if(flashDir==='en2ja'){ document.getElementById('flash-hint-front').textContent='👆 TAP TO LISTEN'; document.getElementById('flash-main').textContent=w.en; const sb=document.getElementById('flash-spell'); sb.innerHTML=''; w.en.split('').forEach(ch=>{const d=document.createElement('div');d.className='spell-letter';d.textContent=ch===' '?'·':ch;sb.appendChild(d);}); document.getElementById('flash-emoji-back').textContent=w.emoji||'📝'; document.getElementById('flash-ja').textContent=w.ja; if(speakMode==='listen')setTimeout(()=>speak(w.en),200); }else{ document.getElementById('flash-hint-front').textContent='日本語のいみ'; document.getElementById('flash-main').textContent=w.ja; document.getElementById('flash-emoji-back').textContent=w.emoji||'📝'; document.getElementById('flash-ja').textContent=w.en; document.getElementById('flash-spell').innerHTML=''; } }
+function flipCard(){ if(flashFlipped)return; flashFlipped=true; playFlip(); const card=document.getElementById('flash-card'); card.classList.add('flipped'); document.getElementById('flash-front').classList.add('hidden'); document.getElementById('flash-back').classList.remove('hidden'); document.getElementById('flash-nav').classList.remove('hidden'); document.getElementById('flash-sub').textContent='わかった？'; const w=flashWords[flashIndex]; if(flashDir==='ja2en')setTimeout(()=>speak(w.en),100); else if(speakMode==='read')setTimeout(()=>speak(w.en),150); }
 function flashAnswer(know){ const w=flashWords[flashIndex]; if(know){flashKnow.push(w);launchStamps(true);playCorrect();}else{flashUnsure.push(w);playWrong();} flashIndex++; setTimeout(renderFlash,300); }
 function showFlashResult(){ showScreen('screen-flash-result'); updateStreak();
   const total=flashKnow.length+flashUnsure.length;
@@ -2241,7 +2554,7 @@ function renderModeStats(h){
   const modeMap={
     'all':'🌍 ぜんはんい','category':'📚 カテゴリ','spelling':'✏️ スペリング',
     'timer':'⏱️ タイマー','listening':'👂 ミミだめし','hard':'🔥 ハード','sort':'🔀 ならべかえ',
-    'fill':'✏️ あなうめ','weak':'😓 にがて単語',
+    'fill':'✏️ あなうめ','weak':'😓 にがて単語','wh':'💬 ぎもんし','opposite':'↔️ はんたいことば',
     'phrase_key':'🔑 フレーズ穴うめ','phrase_select':'🌐 フレーズ選択','phrase_flash':'🃏 フレーズカード',
     'verb_quiz':'🔤 かつようチャレンジ','verb_sort':'🔀 どうしなかまわけ','verb_flash':'🃏 どうしカード'
   };
@@ -2330,6 +2643,7 @@ function showStats(){
     return;
   }
   renderCatChart(); // 既存関数(後方互換)
+  renderMasteryStats();
   const tq=h.reduce((s,r)=>s+r.total,0), tc=h.reduce((s,r)=>s+r.score,0);
   const avg=Math.round(tc/tq*100), best=Math.max(...h.map(r=>r.score));
   let ms=0,cs=0;
@@ -2405,6 +2719,52 @@ function setFontSize(size){
 }
 
 // ===== 4. カテゴリ別正答率グラフ（showStats内で呼ぶ）=====
+function renderMasteryStats(){
+  const m = buildWordMastery();
+  const sum = document.getElementById('mastery-summary');
+  if(!sum) return;
+  const L = [
+    {k:'mastered', emoji:'🟢', name:'おぼえた',        col:'#4CAF82'},
+    {k:'learning', emoji:'🟡', name:'れんしゅうちゅう', col:'#FFD93D'},
+    {k:'weak',     emoji:'🔴', name:'にがて',          col:'#FF6B6B'},
+    {k:'new',      emoji:'⬜', name:'みしゅつだい',     col:'#D8E4F0'}
+  ];
+  const pct = v => (v / m.total * 100);
+  // 全体の積み上げバー
+  sum.innerHTML =
+    `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
+       <span style="font-size:12px;font-weight:900;color:#1A2E52;">であった たんご</span>
+       <span style="font-size:13px;font-weight:900;color:#1A7AE5;">${m.seenCount}<span style="font-size:10px;color:#8AABCC;"> / ${m.total}語</span></span>
+     </div>
+     <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#E8F0FA;margin-bottom:7px;">
+       ${L.map(l=>`<div style="width:${pct(m.byLevel[l.k].length)}%;background:${l.col};"></div>`).join('')}
+     </div>
+     <div style="display:flex;flex-wrap:wrap;gap:8px;">
+       ${L.map(l=>`<span style="font-size:10px;color:#5A7A9F;font-weight:700;">${l.emoji} ${l.name} ${m.byLevel[l.k].length}</span>`).join('')}
+     </div>
+     ${m.due.length ? `<div style="margin-top:8px;background:#FFF7E0;border-radius:9px;padding:7px 10px;">
+        <span style="font-size:11px;font-weight:900;color:#D97706;">⏰ ふくしゅうどき ${m.due.length}語</span>
+        <span style="font-size:10px;color:#A8791F;"> — しばらく出ていない単語だよ</span>
+      </div>` : ''}`;
+
+  // カテゴリ別（みしゅつだいが多い順＝これからやるべき順）
+  const el = document.getElementById('mastery-cats');
+  if(!el) return;
+  const rows = Object.entries(m.byCat).sort((a,b)=> b[1].new - a[1].new);
+  el.innerHTML = rows.map(([cat,v])=>{
+    const seen = v.total - v.new;
+    return `<div style="margin-bottom:7px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
+        <span style="font-weight:700;color:#1A2E52;">${cat}</span>
+        <span style="font-weight:700;color:#5A7A9F;">${seen}/${v.total}語</span>
+      </div>
+      <div style="display:flex;height:7px;border-radius:4px;overflow:hidden;background:#E8F0FA;">
+        ${L.map(l=>`<div style="width:${v[l.k]/v.total*100}%;background:${l.col};"></div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
 function renderCatChart(){
   const h=loadHistory(); if(!h.length) return;
   const catMap={};
@@ -2620,6 +2980,8 @@ function skipSpelling(){
 // (ぜんはんい/カテゴリ/にがて復習の選択式クイズで、ノーマルむずかしさのときに動作)
 let timerInterval=null, timerLeft=10;
 const TIMER_SEC=10;
+const SLOW_MS=5000;            // これを超えた正解は「⏳ ゆっくり正解」あつかい
+let questionStartMs=0;         // 各問の表示時刻
 function startQuestionTimer(onTimeUp){
   clearInterval(timerInterval);
   timerLeft=TIMER_SEC;
@@ -2644,7 +3006,7 @@ function stopQuestionTimer(){
 function handleQuizTimeUp(){
   const q=questions[current];
   document.querySelectorAll('#options .opt-btn').forEach(b=>{ b.disabled=true; if(b.textContent===q.ja)b.classList.add('correct'); });
-  answers.push({...q,chosen:'',correct:false});
+  answers.push({...q,chosen:'',correct:false,ms:null,slow:false});
   currentStreak=0; updateStreakBar();
   playWrong();
   const fb=document.getElementById('feedback');
@@ -2990,13 +3352,17 @@ function handleHardTimeUp(){
 // ===== 並べ替えクイズ =====
 let sortQuestions=[], sortCurrent=0, sortAnswers=[], sortSelected=[], sortRemaining=[], sortReviewMode=false;
 
-function startSortQuiz(mode){
+function startSortQuiz(mode, eiken){
+  sortEikenMode = !!eiken;
   let pool;
   if(mode==='weak'){
     pool = shuffle(getWeakSortQuestions());
     if(pool.length<3){ alert('まちがえたならべかえ問題がまだ少ないです！もう少しクイズに挑戦してね。'); showReview(); return; }
   } else {
     pool = shuffle([...SORT_QUESTIONS]);
+  }
+  if(sortEikenMode){
+    pool = pool.filter(q=>q.words.length>=4);
   }
   const count = Math.min(QUIZ_COUNT, pool.length);
   sortQuestions = pool.slice(0, count);
@@ -3005,11 +3371,250 @@ function startSortQuiz(mode){
   renderSortQuestion();
 }
 
+
+// ===== はんたいことばクイズ =====
+let oppQuestions=[], oppCurrent=0, oppAnswers=[];
+
+// ペアの どちらを出題するかもランダムにする（big→small も small→big も出る）
+function buildOppQuestion(pair, allPairs){
+  const flip = Math.random() < 0.5;
+  const q  = flip ? pair.b : pair.a;
+  const qja= flip ? pair.ja_b : pair.ja_a;
+  const ans= flip ? pair.a : pair.b;
+  const ansja = flip ? pair.ja_a : pair.ja_b;
+  // ダミーは他のペアの語から。出題語・正解と かぶらないようにする
+  const bag = [];
+  allPairs.forEach(p=>{ if(p!==pair){ bag.push(p.a, p.b); } });
+  const dummies = [];
+  for(const w of shuffle(bag)){
+    if(w!==q && w!==ans && !dummies.includes(w)) dummies.push(w);
+    if(dummies.length>=3) break;
+  }
+  return { q, qja, answer:ans, answerJa:ansja, options:shuffle([ans, ...dummies]) };
+}
+
+function startOppQuiz(){
+  const pairs = shuffle([...OPPOSITE_PAIRS]).slice(0, Math.min(QUIZ_COUNT, OPPOSITE_PAIRS.length));
+  oppQuestions = pairs.map(p=>buildOppQuestion(p, OPPOSITE_PAIRS));
+  oppCurrent=0; oppAnswers=[];
+  showScreen('screen-opp');
+  renderOppQuestion();
+}
+
+function renderOppQuestion(){
+  const q = oppQuestions[oppCurrent];
+  document.getElementById('opp-progress').textContent = `もんだい ${oppCurrent+1} / ${oppQuestions.length}`;
+  document.getElementById('opp-bar').style.width = (oppCurrent/oppQuestions.length*100)+'%';
+  document.getElementById('opp-word').textContent = q.q;
+  document.getElementById('opp-word-ja').textContent = q.qja;
+  const fb=document.getElementById('opp-feedback'); fb.style.display='none'; fb.innerHTML='';
+  document.getElementById('opp-next-btn').style.display='none';
+  const box=document.getElementById('opp-options'); box.innerHTML='';
+  q.options.forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.style.cssText='display:block;width:100%;margin:6px 0;padding:13px;font-size:16px;font-weight:700;';
+    b.textContent=opt;
+    b.onclick=()=>selectOppOption(opt,b);
+    box.appendChild(b);
+  });
+  if(speakMode==='listen') setTimeout(()=>speak(q.q),300);
+}
+
+function selectOppOption(opt, btn){
+  const q=oppQuestions[oppCurrent];
+  const ok = (opt===q.answer);
+  document.querySelectorAll('#opp-options .opt-btn').forEach(b=>b.disabled=true);
+  btn.style.background = ok?'#D1FAE5':'#FEE2E2';
+  btn.style.borderColor = ok?'#10B981':'#EF4444';
+  const fb=document.getElementById('opp-feedback'); fb.style.display='block';
+  if(ok){
+    fb.style.background='#E8FFF4'; fb.style.border='2px solid #4CAF82'; fb.style.color='#1A6A3A';
+    fb.innerHTML=`🎉 せいかい！<div style="font-size:13px;color:#5A7A9F;font-weight:400;margin-top:4px;">${q.q}（${q.qja}）↔ ${q.answer}（${q.answerJa}）</div>`;
+    playCorrect(); launchStamps(true);
+  } else {
+    fb.style.background='#FFF0F0'; fb.style.border='2px solid #FF6B6B'; fb.style.color='#C0392B';
+    fb.innerHTML=`❌ ざんねん…<div style="font-size:13px;color:#1A2E52;font-weight:700;margin-top:3px;">こたえ：${q.answer}（${q.answerJa}）</div>`;
+    playWrong();
+  }
+  const sp=document.createElement('button');
+  sp.textContent='🔊 きく';
+  sp.style.cssText='display:block;margin:8px auto 0;padding:6px 16px;border-radius:10px;border:1.5px solid #60C8F5;background:#fff;color:#1A7AE5;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;';
+  sp.onclick=()=>speak(q.q+', '+q.answer);
+  fb.appendChild(sp);
+  if(speakMode!=='off') setTimeout(()=>speak(q.q+', '+q.answer),450);
+
+  oppAnswers.push({ en:q.q, ja:q.qja, answer:q.answer, userAnswer:opt, correct:ok, category:'はんたいことば' });
+  document.getElementById('opp-next-btn').style.display='block';
+}
+
+function nextOppQuestion(){
+  if(synth) synth.cancel();
+  if(oppCurrent+1>=oppQuestions.length){ showOppResult(); return; }
+  oppCurrent++; renderOppQuestion();
+}
+
+function showOppResult(){
+  saveResult(oppAnswers, 'opposite', oppAnswers.length);
+  showScreen('screen-opp-result');
+  const score=oppAnswers.filter(a=>a.correct).length, total=oppAnswers.length;
+  const pct=Math.round(score/total*100);
+  const ranks=[{min:90,label:'かんぺき！',emoji:'🏆'},{min:70,label:'よくできました！',emoji:'🌟'},{min:50,label:'もう少し！',emoji:'💪'},{min:0,label:'れんしゅうしよう',emoji:'📚'}];
+  const rank=ranks.find(r=>pct>=r.min);
+  if(pct>=70) launchStamps(true);
+  document.getElementById('opp-result-emoji').textContent=rank.emoji;
+  document.getElementById('opp-result-label').textContent=rank.label;
+  document.getElementById('opp-result-score').innerHTML=`${score}<span style="font-size:22px;color:#8AABCC;">/${total}</span>`;
+  document.getElementById('opp-result-pct').textContent=`せいかいりつ ${pct}%`;
+  document.getElementById('opp-answer-rows').innerHTML = oppAnswers.map(a=>`
+    <div style="padding:7px 0;border-bottom:1px solid #E8F0FA;">
+      <div style="font-size:13px;font-weight:700;color:${a.correct?'#27AE60':'#E05050'};">${a.correct?'⭕':'❌'} ${a.en} ↔ ${a.answer}</div>
+      ${!a.correct?`<div style="font-size:12px;color:#5A7A9F;">えらんだ：${a.userAnswer}</div>`:''}
+    </div>`).join('');
+}
+
+// ===== ぎもんしクイズ（大問2対策）=====
+let whQuestions=[], whCurrent=0, whAnswers=[];
+
+let whReviewMode = false;
+
+function startWhQuiz(mode){
+  let pool;
+  if(mode==='weak'){
+    pool = shuffle(getWeakWhQuestions());
+    if(pool.length < 3){ alert('まちがえたぎもんしの問題がまだ少ないです！もう少しクイズに挑戦してね。'); showReview(); return; }
+  } else {
+    pool = shuffle([...WH_QUESTIONS]);
+  }
+  whQuestions = pool.slice(0, Math.min(QUIZ_COUNT, pool.length));
+  whCurrent = 0; whAnswers = []; whReviewMode = (mode==='weak');
+  showScreen('screen-wh');
+  renderWhQuestion();
+}
+
+function renderWhQuestion(){
+  const q = whQuestions[whCurrent];
+  document.getElementById('wh-progress').textContent = `もんだい ${whCurrent+1} / ${whQuestions.length}`;
+  document.getElementById('wh-bar').style.width = ((whCurrent)/whQuestions.length*100)+'%';
+  document.getElementById('wh-q').textContent = q.q;
+  document.getElementById('wh-ja').textContent = q.ja;
+
+  const fb = document.getElementById('wh-feedback');
+  fb.style.display='none'; fb.innerHTML='';
+  document.getElementById('wh-next-btn').style.display='none';
+
+  const box = document.getElementById('wh-options');
+  box.innerHTML='';
+  shuffle([...q.options]).forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.style.cssText='display:block;width:100%;margin:6px 0;padding:13px;font-size:15px;text-align:left;';
+    b.textContent=opt;
+    b.onclick=()=>selectWhOption(opt,b);
+    box.appendChild(b);
+  });
+  if(speakMode==='listen') setTimeout(()=>speak(q.q),300);
+}
+
+function selectWhOption(opt, btn){
+  const q = whQuestions[whCurrent];
+  const ok = (opt === q.answer);
+  document.querySelectorAll('#wh-options .opt-btn').forEach(b=>b.disabled=true);
+  btn.style.background = ok ? '#D1FAE5' : '#FEE2E2';
+  btn.style.borderColor = ok ? '#10B981' : '#EF4444';
+
+  const fb=document.getElementById('wh-feedback');
+  fb.style.display='block';
+  if(ok){
+    fb.style.background='#E8FFF4'; fb.style.border='2px solid #4CAF82'; fb.style.color='#1A6A3A';
+    fb.innerHTML = `🎉 せいかい！<div style="font-size:12px;color:#5A7A9F;font-weight:400;margin-top:4px;">💡 ${q.tip}</div>`;
+    playCorrect(); launchStamps(true);
+  } else {
+    fb.style.background='#FFF0F0'; fb.style.border='2px solid #FF6B6B'; fb.style.color='#C0392B';
+    fb.innerHTML = `❌ ざんねん…<div style="font-size:13px;color:#1A2E52;font-weight:700;margin-top:3px;">こたえ：${q.answer}</div><div style="font-size:12px;color:#5A7A9F;font-weight:400;margin-top:4px;">💡 ${q.tip}</div>`;
+    playWrong();
+  }
+  const sp=document.createElement('button');
+  sp.textContent='🔊 きく';
+  sp.style.cssText='display:block;margin:8px auto 0;padding:6px 16px;border-radius:10px;border:1.5px solid #60C8F5;background:#fff;color:#1A7AE5;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;';
+  sp.onclick=()=>speak(q.q+' '+q.answer);
+  fb.appendChild(sp);
+  if(speakMode!=='off') setTimeout(()=>speak(q.q+' '+q.answer),450);
+
+  whAnswers.push({ ja:q.ja, en:q.q, answer:q.answer, userAnswer:opt, correct:ok, category:'ぎもんし' });
+  document.getElementById('wh-next-btn').style.display='block';
+}
+
+function nextWhQuestion(){
+  if(synth) synth.cancel();
+  if(whCurrent+1 >= whQuestions.length){ showWhResult(); return; }
+  whCurrent++; renderWhQuestion();
+}
+
+function showWhResult(){
+  saveResult(whAnswers, 'wh', whAnswers.length);
+  showScreen('screen-wh-result');
+  const score=whAnswers.filter(a=>a.correct).length, total=whAnswers.length;
+  const pct=Math.round(score/total*100);
+  const ranks=[{min:90,label:'かんぺき！',emoji:'🏆'},{min:70,label:'よくできました！',emoji:'🌟'},{min:50,label:'もう少し！',emoji:'💪'},{min:0,label:'れんしゅうしよう',emoji:'📚'}];
+  const rank=ranks.find(r=>pct>=r.min);
+  if(pct>=70) launchStamps(true);
+  document.getElementById('wh-result-emoji').textContent=rank.emoji;
+  document.getElementById('wh-result-label').textContent=rank.label;
+  document.getElementById('wh-result-score').innerHTML=`${score}<span style="font-size:22px;color:#8AABCC;">/${total}</span>`;
+  document.getElementById('wh-result-pct').textContent=`せいかいりつ ${pct}%`;
+  const bb=document.getElementById('wh-result-back-btn');
+  if(bb){ bb.setAttribute('onclick', whReviewMode?'showReview()':'showMode()');
+          bb.textContent = whReviewMode?'← にがてふくしゅう':'← モードせんたく'; }
+  document.getElementById('wh-answer-rows').innerHTML = whAnswers.map(a=>`
+    <div style="padding:7px 0;border-bottom:1px solid #E8F0FA;">
+      <div style="font-size:12px;font-weight:700;color:#1A2E52;">${a.en}</div>
+      <div style="font-size:13px;font-weight:700;color:${a.correct?'#27AE60':'#E05050'};">${a.correct?'⭕':'❌'} ${a.userAnswer}</div>
+      ${!a.correct?`<div style="font-size:12px;color:#5A7A9F;">→ ${a.answer}</div>`:''}
+    </div>`).join('');
+}
+
+// ===== 英検形式（1番目と3番目の組合せ）=====
+let sortEikenMode = false;   // true なら英検形式で出題
+let sortEikenData = null;    // 現在の問題の英検形式データ
+
+// 正解の語順から「英検形式」の設問を組み立てる
+function buildEikenQuestion(q){
+  const w = q.words.slice();
+  // 文末の句読点は箱の外に出す（英検の実際の出題にあわせる）
+  let tail = '';
+  const lastM = w[w.length-1].match(/^(.*?)([.?!]+)$/);
+  if(lastM){ w[w.length-1] = lastM[1]; tail = lastM[2]; }
+  if(w.length < 4) return null;               // 4語未満は英検形式にできない
+  const prefix = w.slice(0, w.length - 4);    // 箱の外に固定表示する語
+  const chunks = w.slice(w.length - 4);       // 箱に入れる4つ（この順が正解）
+  // ①〜④のラベルをシャッフルして割り当てる
+  const labels = shuffle([0,1,2,3]);          // labels[i] = chunks[i] に付く番号(0始まり)
+  const shown = [];
+  labels.forEach((lab, i) => { shown[lab] = chunks[i]; });
+  const first = labels[0] + 1;                // 1番目に来る語の番号
+  const third = labels[2] + 1;                // 3番目に来る語の番号
+  // 選択肢：正答＋ダミー3つ（他の位置の組合せから作る）
+  const correctPair = first + '-' + third;
+  const pool = [];
+  for(let a=1;a<=4;a++) for(let b=1;b<=4;b++){ if(a!==b) pool.push(a+'-'+b); }
+  const dummies = shuffle(pool.filter(x=>x!==correctPair)).slice(0,3);
+  const options = shuffle([correctPair, ...dummies]);
+  return { prefix, shown, first, third, correctPair, options, tail };
+}
+
 function renderSortQuestion(){
   const q = sortQuestions[sortCurrent];
   document.getElementById('sort-progress').textContent = `${sortCurrent+1} / ${sortQuestions.length}`;
   document.getElementById('sort-bar').style.width = ((sortCurrent+1)/sortQuestions.length*100) + '%';
   document.getElementById('sort-ja').textContent = q.ja;
+
+  if(sortEikenMode){
+    sortEikenData = buildEikenQuestion(q);
+    if(sortEikenData){ renderEikenQuestion(q); return; }
+    // 4語未満なら通常形式にフォールバック
+  }
+  sortEikenData = null;
 
   // 単語をシャッフルして配置
   sortSelected = [];
@@ -3060,6 +3665,65 @@ function resetSortAnswer(){
   renderSortAreas();
 }
 
+function renderEikenQuestion(q){
+  const d = sortEikenData;
+  const area = document.getElementById('sort-answer-area');
+  const wordArea = document.getElementById('sort-word-area');
+  const NUM = ['①','②','③','④'];
+
+  // ①〜④の語を提示
+  area.innerHTML = '<div style="background:#F7FAFF;border:1.5px dashed #BFD8F0;border-radius:12px;padding:10px;margin-bottom:8px;">'
+    + d.shown.map((t,i)=>`<span style="display:inline-block;margin:3px 6px;font-size:15px;font-weight:700;color:#1A2E52;">${NUM[i]} ${t}</span>`).join('')
+    + '</div>'
+    + `<p style="font-size:14px;font-weight:700;color:#5A7A9F;text-align:center;margin:6px 0;">`
+    + (d.prefix.length ? `<span style="color:#1A2E52;">${d.prefix.join(' ')}</span> ` : '')
+    + '<span style="color:#B06EF5;">□ □ □ □</span>' + d.tail + '</p>'
+    + '<p style="font-size:12px;color:#8AABCC;text-align:center;margin-bottom:4px;">1ばんめと3ばんめにくる ばんごうの組合せは？</p>';
+
+  // 選択肢ボタン
+  wordArea.innerHTML = '';
+  d.options.forEach(pair=>{
+    const [a,b] = pair.split('-');
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.style.cssText = 'margin:4px;padding:12px 18px;font-size:16px;font-weight:900;';
+    btn.textContent = `${NUM[a-1]} - ${NUM[b-1]}`;
+    btn.onclick = () => checkEikenAnswer(pair, btn);
+    wordArea.appendChild(btn);
+  });
+}
+
+function checkEikenAnswer(pair, btn){
+  const q = sortQuestions[sortCurrent];
+  const d = sortEikenData;
+  const correct = (pair === d.correctPair);
+  document.querySelectorAll('#sort-word-area .opt-btn').forEach(b=>b.disabled=true);
+  btn.style.background = correct ? '#D1FAE5' : '#FEE2E2';
+  btn.style.borderColor = correct ? '#10B981' : '#EF4444';
+
+  const fb = document.getElementById('sort-feedback');
+  fb.style.display = 'block';
+  if(correct){
+    fb.style.background='#E8FFF4'; fb.style.border='2px solid #4CAF82'; fb.style.color='#1A6A3A';
+    fb.innerHTML = '🎉 せいかい！';
+    playCorrect(); launchStamps(true);
+  } else {
+    fb.style.background='#FFF0F0'; fb.style.border='2px solid #FF6B6B'; fb.style.color='#C0392B';
+    fb.innerHTML = `❌ ざんねん…<br><span style="font-size:13px;color:#5A7A9F;font-weight:400;">ただしい文：<strong style="color:#1A2E52;">${q.answer}</strong></span>`;
+    playWrong();
+  }
+  const sp = document.createElement('button');
+  sp.textContent='🔊 きく';
+  sp.style.cssText='display:block;margin:8px auto 0;padding:6px 16px;border-radius:10px;border:1.5px solid #60C8F5;background:#fff;color:#1A7AE5;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;';
+  sp.onclick=()=>speak(q.answer);
+  fb.appendChild(sp);
+  if(speakMode !== 'off') setTimeout(()=>speak(q.answer), 450);
+
+  sortAnswers.push({ ja:q.ja, answer:q.answer, en:q.answer, category:'ならべかえ', userAnswer:pair, correct });
+  document.getElementById('sort-check-btn').style.display='none';
+  document.getElementById('sort-next-btn').style.display='block';
+}
+
 function checkSortAnswer(){
   if(sortSelected.length === 0){ alert('たんごをえらんでね！'); return; }
   const q = sortQuestions[sortCurrent];
@@ -3082,6 +3746,14 @@ function checkSortAnswer(){
     fb.innerHTML = `❌ ざんねん…<br><span style="font-size:13px;color:#5A7A9F;font-weight:400;">こたえ：<strong style="color:#1A2E52;">${q.answer}</strong></span>`;
     playWrong();
   }
+
+  // 🔊 英文の読み上げ（ボタン＋自動）
+  const sortSpBtn = document.createElement('button');
+  sortSpBtn.textContent = '🔊 きく';
+  sortSpBtn.style.cssText = 'display:block;margin:8px auto 0;padding:6px 16px;border-radius:10px;border:1.5px solid #60C8F5;background:#fff;color:#1A7AE5;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;';
+  sortSpBtn.onclick = () => speak(q.answer);
+  fb.appendChild(sortSpBtn);
+  if(speakMode !== 'off') setTimeout(() => speak(q.answer), 450);
 
   sortAnswers.push({ ja: q.ja, answer: q.answer, en: q.answer, category: 'ならべかえ', userAnswer, correct });
 
@@ -3166,6 +3838,8 @@ function renderFillQuestion(){
   // 英文（空欄を（　）で表示）
   const displaySentence = q.sentence.replace('( )', '（　　）');
   document.getElementById('fill-sentence').textContent = displaySentence;
+  document.getElementById('fill-sentence').onclick = null;
+  document.getElementById('fill-sentence').style.cursor = 'default';
 
   // ヒント
   const hintEl = document.getElementById('fill-hint');
@@ -3213,6 +3887,13 @@ function selectFillOption(opt, btn){
   // 正解時は英文の（　）を埋めて表示
   const completeSentence = q.sentence.replace('( )', `（ ${q.blank} ）`);
   document.getElementById('fill-sentence').textContent = completeSentence;
+
+  // 🔊 完成した英文の読み上げ（タップ＋自動）
+  const fillSpoken = q.sentence.replace('( )', q.blank);
+  const fillSentEl = document.getElementById('fill-sentence');
+  fillSentEl.style.cursor = 'pointer';
+  fillSentEl.onclick = () => speak(fillSpoken);
+  if(speakMode !== 'off') setTimeout(() => speak(fillSpoken), 450);
 
   correct ? playCorrect() : playWrong();
   launchStamps(correct);
@@ -3701,7 +4382,7 @@ function renderFlashPhrase(){
     document.getElementById('flash-back-word').textContent = q.ja;
     document.getElementById('flash-back-sub').textContent = q.full;
     document.getElementById('flash-back-listen').style.display = 'none';
-    if(autoSpeak) setTimeout(()=>speak(q.full),200);
+    if(speakMode==='listen') setTimeout(()=>speak(q.full),200);
   }
 
   flashPhraseFlipped = false;
@@ -3934,7 +4615,7 @@ function renderVerbQuizQuestion(){
   });
   document.getElementById('vq-feedback').style.display='none';
   document.getElementById('vq-next-btn').style.display='none';
-  if(autoSpeak) setTimeout(()=>speak(item.enForms[item.field]),300);
+  if(speakMode==='listen') setTimeout(()=>speak(item.enForms[item.field]),300);
 }
 
 function selectVerbQuizAnswer(choice){
@@ -4016,7 +4697,7 @@ function renderVerbSortQuestion(){
   rb.disabled=false; ib.disabled=false; rb.style.opacity='1'; ib.style.opacity='1';
   document.getElementById('vs-feedback').style.display='none';
   document.getElementById('vs-next-btn').style.display='none';
-  if(autoSpeak) setTimeout(()=>speak(v.base),300);
+  if(speakMode==='listen') setTimeout(()=>speak(v.base),300);
 }
 
 function answerVerbSort(choice){
@@ -4126,7 +4807,7 @@ function renderFlashVerb(){
   document.getElementById('flash-back').classList.add('hidden');
   document.getElementById('flash-nav').classList.add('hidden');
   document.getElementById('flash-flip-hint').style.display='block';
-  if(autoSpeak) setTimeout(()=>speak(v.base),200);
+  if(speakMode==='listen') setTimeout(()=>speak(v.base),200);
 }
 
 function flipFlashVerb(){
