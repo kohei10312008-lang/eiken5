@@ -1,0 +1,24 @@
+{
+  "name": "えいごクエスト｜たんご・スペリング・ならべかえ",
+  "short_name": "えいごクエスト",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d4ed8",
+  "theme_color": "#3a86ff",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

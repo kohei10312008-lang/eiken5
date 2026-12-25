@@ -150,6 +150,11 @@ body{font-family:'BIZ UDPGothic','Hiragino Maru Gothic Pro',sans-serif;min-heigh
 #jajan-text-wrap { animation: jajan-text 0.5s ease 0.4s both; }
 #jajan-rays{ animation: jajan-rays 2.5s ease 0.1s both; }
 </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#3a86ff">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <!-- ジャジャーンフルスクリーンアニメーション -->
@@ -4873,5 +4878,6 @@ function backFromFlashPlay(){
   else showFlashTitle();
 }
 </script>
+  <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
 </body>
 </html>
